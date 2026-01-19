@@ -1,0 +1,61 @@
+{
+	"name":				"Touch Football",
+	"positions": [
+						"Middle",
+						"Link",
+						"Wing"
+	],
+	"outcomes": [
+						{ "name" : "Win", "condition" : ">", "description" : "Wins" },
+						{ "name" : "Loss", "condition" : "<", "description" : "Losses" },
+						{ "name" : "Draw", "condition" : "=", "description" : "Draws" }
+	],
+	"results": [
+						{ "name" : "1st Half", "description" : "1st half tries (20 minutes)" },
+						{ "name" : "2nd Half", "description" : "2nd half tries (20 minutes)" },
+						{ "name" : "Tries", "description" : "Total tries (1 point each)", "primary" : 1 }
+	],
+	"performance": [
+						{ "name" : "Tries", "id" : "tries", "description" : "Tries scored", "singular" : "Try", "icon" : "football", "color" : "#222222" },
+						{ "name" : "Assists", "id" : "assists", "description" : "Try assists", "singular" : "Assist", "icon" : "shoe", "color" : "#222222", "timed" : 0 },
+						{ "name" : "Touches Made", "id" : "touchesmade", "description" : "Touches made on opponents", "singular" : "Touch Made", "icon" : "hand", "color" : "#222222" },
+						{ "name" : "Intercepts", "id" : "intercepts", "description" : "Intercepts (resets touch count)", "singular" : "Intercept", "icon" : "hand", "color" : "#00a69c" },
+						{ "name" : "Penalties", "id" : "penalties", "description" : "Penalties conceded", "singular" : "Penalty", "icon" : "card", "color" : "#f4d014" },
+						{ "name" : "Sin Bin", "id" : "sinbin", "description" : "Sin bin (4 completed possessions)", "singular" : "Sin Bin", "icon" : "card", "color" : "#d4000f" }
+	],
+	"columns": [
+						{ "name" : "P", "equation" : "$eventsplayed", "description" : "Matches played" },
+						{ "name" : "W", "equation" : "$win", "description" : "Wins" },
+						{ "name" : "D", "equation" : "$draw", "description" : "Draws" },
+						{ "name" : "L", "equation" : "$loss", "description" : "Losses" },
+						{ "name" : "T", "equation" : "$triesfor", "priority" : 3, "description" : "Tries for" },
+						{ "name" : "A", "equation" : "$triesagainst", "description" : "Tries against" },
+						{ "name" : "TD", "equation" : "$triesfor - $triesagainst", "priority" : 2, "description" : "Try difference" },
+						{ "name" : "Pts", "equation" : "$win * 3 + $draw", "priority" : 1, "description" : "Team points" }
+	],
+	"metrics": [
+						{ "name" : "Height", "description" : "Player height" },
+						{ "name" : "Weight", "description" : "Player weight" }
+	],
+	"statistics": [
+						{ "name" : "Appearances", "equation" : "$eventsplayed", "description" : "Matches played" },
+						{ "name" : "Win Ratio", "equation" : "$win / $eventsplayed * 100", "precision" : 2, "type" : "average", "description" : "Win ratio" },
+						{ "name" : "Draw Ratio", "equation" : "$draw / $eventsplayed * 100", "precision" : 2, "type" : "average", "description" : "Draw ratio" },
+						{ "name" : "Loss Ratio", "equation" : "$loss / $eventsplayed * 100", "precision" : 2, "type" : "average", "description" : "Loss ratio" },
+						{ "name" : "Tries per Match", "equation" : "$tries / $eventsplayed", "precision" : 2, "type" : "average", "description" : "Average tries per match" },
+						{ "name" : "Touches per Match", "equation" : "$touchesmade / $eventsplayed", "precision" : 1, "type" : "average", "description" : "Average touches made per match" },
+						{ "name" : "Intercepts per Match", "equation" : "$intercepts / $eventsplayed", "precision" : 2, "type" : "average", "description" : "Average intercepts per match" }
+	],
+	"options": {
+						"mode" : "team",
+						"event_teams" : "2",
+						"event_show_players" : "yes",
+						"event_show_total" : "no",
+						"event_performance_mode" : "icons",
+						"event_show_player_numbers" : "yes",
+						"event_performance_show_minutes": "yes",
+						"event_split_players_by_team" : "yes",
+						"event_split_players_by_position" : "no",
+						"event_total_performance" : "all"
+	}
+}
