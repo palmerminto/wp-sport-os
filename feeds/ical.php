@@ -57,7 +57,7 @@ foreach ( $events as $event ) :
 	$date_format = 'Ymd\THis';
 
 	// Get description
-	$description = preg_replace( '/([\,;])/', '\\\$1', $event->post_content );
+	$description = ( null !== $event->post_content && '' !== $event->post_content ) ? preg_replace( '/([\,;])/', '\\\$1', $event->post_content ) : '';
 	$description = wordwrap( $description, 60, "\n\t" );
 
 	// Initialize end time
@@ -88,7 +88,7 @@ foreach ( $events as $event ) :
 		// Add details to location
 		$address = sp_array_value( $meta, 'sp_address', false );
 		if ( false !== $address ) {
-			$location = $venue->name . '\, ' . preg_replace( '/([\,;])/', '\\\$1', $address );
+			$location = $venue->name . '\, ' . ( ( null !== $address && '' !== $address ) ? preg_replace( '/([\,;])/', '\\\$1', $address ) : '' );
 		}
 
 		// Generate geo tag
@@ -155,7 +155,7 @@ foreach ( $events as $event ) :
 	// Append to output string
 	$output .=
 	"BEGIN:VEVENT\r\n" .
-	'SUMMARY:' . preg_replace( '/([\,;])/', '\\\$1', $summary ) . "\r\n" .
+	'SUMMARY:' . ( ( null !== $summary && '' !== $summary ) ? preg_replace( '/([\,;])/', '\\\$1', $summary ) : '' ) . "\r\n" .
 	"UID:$event->ID\r\n" .
 	"STATUS:CONFIRMED\r\n" .
 	"DTSTAMP:19700101T000000\r\n" .

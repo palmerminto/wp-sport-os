@@ -13,7 +13,7 @@
 	"results": [
 						{ "name" : "1st Half", "description" : "1st half tries (20 minutes)" },
 						{ "name" : "2nd Half", "description" : "2nd half tries (20 minutes)" },
-						{ "name" : "Tries", "description" : "Total tries (1 point each)", "primary" : 1 }
+						{ "name" : "Tries", "description" : "Total tries (1 point each)", "primary" : 1, "equation" : "$firsthalf + $secondhalf" }
 	],
 	"performance": [
 						{ "name" : "Tries", "id" : "tries", "description" : "Tries scored", "singular" : "Try", "icon" : "football", "color" : "#222222" },
@@ -56,6 +56,7 @@
 						"event_performance_show_minutes": "yes",
 						"event_split_players_by_team" : "yes",
 						"event_split_players_by_position" : "no",
-						"event_total_performance" : "all"
+						"event_total_performance" : "all",
+						"event_minutes" : "40"
 	}
 }

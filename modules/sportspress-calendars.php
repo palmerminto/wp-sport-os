@@ -166,7 +166,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				array(
 					'get_callback' => 'SP_REST_API::get_post_data',
 					'schema'       => array(
-						'description' => esc_attr__( 'Events', 'sportspress' ),
+						'description' => esc_attr__( 'Fixtures', 'sportspress' ),
 						'type'        => 'array',
 						'context'     => array( 'view' ),
 						'arg_options' => array(
@@ -218,7 +218,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 					'priority' => 'default',
 				),
 				'data'      => array(
-					'title'    => esc_attr__( 'Events', 'sportspress' ),
+					'title'    => esc_attr__( 'Fixtures', 'sportspress' ),
 					'save'     => 'SP_Meta_Box_Calendar_Data::save',
 					'output'   => 'SP_Meta_Box_Calendar_Data::output',
 					'context'  => 'normal',
@@ -250,7 +250,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				$settings,
 				array(
 					array(
-						'title' => esc_attr__( 'Event List', 'sportspress' ),
+						'title' => esc_attr__( 'Fixture List', 'sportspress' ),
 						'type'  => 'title',
 						'id'    => 'event_list_options',
 					),
@@ -327,7 +327,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 						'id'   => 'event_list_options',
 					),
 					array(
-						'title' => esc_attr__( 'Event Blocks', 'sportspress' ),
+						'title' => esc_attr__( 'Fixture Blocks', 'sportspress' ),
 						'type'  => 'title',
 						'id'    => 'event_blocks_options',
 					),
@@ -426,7 +426,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				$options,
 				array(
 					array(
-						'title'   => esc_attr__( 'Events', 'sportspress' ),
+						'title'   => esc_attr__( 'Fixtures', 'sportspress' ),
 						'id'      => 'sportspress_team_events_format',
 						'default' => 'title',
 						'type'    => 'select',
@@ -450,7 +450,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				$templates,
 				array(
 					'events' => array(
-						'title'   => esc_attr__( 'Events', 'sportspress' ),
+						'title'   => esc_attr__( 'Fixtures', 'sportspress' ),
 						'option'  => 'sportspress_player_show_events',
 						'action'  => 'sportspress_output_player_events',
 						'default' => 'no',
@@ -469,7 +469,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				$options,
 				array(
 					array(
-						'title'   => esc_attr__( 'Events', 'sportspress' ),
+						'title'   => esc_attr__( 'Fixtures', 'sportspress' ),
 						'id'      => 'sportspress_player_events_format',
 						'default' => 'title',
 						'type'    => 'select',
@@ -493,7 +493,7 @@ if ( ! class_exists( 'SportsPress_Calendars' ) ) :
 				$templates,
 				array(
 					'events' => array(
-						'title'   => esc_attr__( 'Events', 'sportspress' ),
+						'title'   => esc_attr__( 'Fixtures', 'sportspress' ),
 						'option'  => 'sportspress_team_show_events',
 						'action'  => 'sportspress_output_team_events',
 						'default' => 'no',

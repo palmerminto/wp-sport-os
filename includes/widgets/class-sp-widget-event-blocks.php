@@ -6,7 +6,7 @@ class SP_Widget_Event_Blocks extends WP_Widget {
 			'classname'   => 'widget_sportspress widget_sp_event_blocks',
 			'description' => esc_attr__( 'A list of events.', 'sportspress' ),
 		);
-		parent::__construct( 'sportspress-event-blocks', esc_attr__( 'Event Blocks', 'sportspress' ), $widget_ops );
+		parent::__construct( 'sportspress-event-blocks', esc_attr__( 'Fixture Blocks', 'sportspress' ), $widget_ops );
 	}
 
 	function widget( $args, $instance ) {

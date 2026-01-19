@@ -89,9 +89,59 @@ class SP_Meta_Box_Team_Staff {
 											<?php echo esc_html( $staff->post_title ); ?>
 										</a>
 									</td>
-									<td><?php echo get_the_terms( $staff->ID, 'sp_role' ) ? wp_kses_post( the_terms( $staff->ID, 'sp_role' ) ) : '&mdash;'; ?></td>
-									<td><?php echo get_the_terms( $staff->ID, 'sp_league' ) ? wp_kses_post( the_terms( $staff->ID, 'sp_league' ) ) : '&mdash;'; ?></td>
-									<td><?php echo get_the_terms( $staff->ID, 'sp_season' ) ? wp_kses_post( the_terms( $staff->ID, 'sp_season' ) ) : '&mdash;'; ?></td>
+									<?php
+									$terms = get_the_terms( $staff->ID, 'sp_role' );
+									if ( $terms && ! is_wp_error( $terms ) ) {
+										$term_names = array_filter( array_map( 'strval', wp_list_pluck( $terms, 'name' ) ), function( $name ) {
+											return '' !== trim( $name );
+										} );
+										$term_string = ! empty( $term_names ) ? implode( ', ', $term_names ) : '';
+										if ( '' !== $term_string ) {
+											echo wp_kses_post( $term_string );
+										} else {
+											echo '&mdash;';
+										}
+									} else {
+										echo '&mdash;';
+									}
+									?>
+								</td>
+								<td>
+									<?php
+									$terms = get_the_terms( $staff->ID, 'sp_league' );
+									if ( $terms && ! is_wp_error( $terms ) ) {
+										$term_names = array_filter( array_map( 'strval', wp_list_pluck( $terms, 'name' ) ), function( $name ) {
+											return '' !== trim( $name );
+										} );
+										$term_string = ! empty( $term_names ) ? implode( ', ', $term_names ) : '';
+										if ( '' !== $term_string ) {
+											echo wp_kses_post( $term_string );
+										} else {
+											echo '&mdash;';
+										}
+									} else {
+										echo '&mdash;';
+									}
+									?>
+								</td>
+								<td>
+									<?php
+									$terms = get_the_terms( $staff->ID, 'sp_season' );
+									if ( $terms && ! is_wp_error( $terms ) ) {
+										$term_names = array_filter( array_map( 'strval', wp_list_pluck( $terms, 'name' ) ), function( $name ) {
+											return '' !== trim( $name );
+										} );
+										$term_string = ! empty( $term_names ) ? implode( ', ', $term_names ) : '';
+										if ( '' !== $term_string ) {
+											echo wp_kses_post( $term_string );
+										} else {
+											echo '&mdash;';
+										}
+									} else {
+										echo '&mdash;';
+									}
+									?>
+								</td>
 								</tr>
 								<?php
 								$i++;

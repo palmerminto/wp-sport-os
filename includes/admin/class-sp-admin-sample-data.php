@@ -438,7 +438,7 @@ class SP_Admin_Sample_Data {
 				'post_title'   => $teams[ $i ]['name'] . ' ' . get_option( 'sportspress_event_teams_delimiter', 'vs' ) . ' ' . $teams[ $away_index ]['name'],
 				'post_type'    => 'sp_event',
 				'post_status'  => $post_status,
-				'post_content' => sprintf( $sample_content, esc_attr__( 'Event', 'sportspress' ), esc_attr__( 'Events', 'sportspress' ), add_query_arg( 'post_type', 'sp_event', admin_url( 'edit.php' ) ) ),
+				'post_content' => sprintf( $sample_content, esc_attr__( 'Fixture', 'sportspress' ), esc_attr__( 'Fixtures', 'sportspress' ), add_query_arg( 'post_type', 'sp_event', admin_url( 'edit.php' ) ) ),
 				'post_date'    => $post_year . '-' . sprintf( '%02d', 3 + $i * 3 ) . '-' . sprintf( '%02d', 5 + $i * 10 ) . ' ' . ( 18 + $i ) . ':00:00',
 				'tax_input'    => array(
 					'sp_league' => get_terms(

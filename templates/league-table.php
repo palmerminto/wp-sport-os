@@ -209,5 +209,5 @@ if ( $show_full_table_link ) {
 }
 ?>
 <div class="sp-template sp-template-league-table">
-	<?php echo wp_kses_post( $output ); ?>
+	<?php echo wp_kses_post( null !== $output ? $output : '' ); ?>
 </div>

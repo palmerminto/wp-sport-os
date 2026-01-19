@@ -587,9 +587,12 @@ if ( ! class_exists( 'SP_Install' ) ) :
 
 						echo '<div style="font-weight: normal; background: #cc99c2; color: #fff !important; border: 1px solid #b76ca9; padding: 9px; margin: 9px 0;">';
 
-						foreach ( $notices as $index => $line ) {
-							echo '<p style="margin: 0; font-size: 1.1em; color: #fff; text-shadow: 0 1px 1px #b574a8;">' . wp_kses_post( preg_replace( '~\[([^\]]*)\]\(([^\)]*)\)~', '<a href="${2}">${1}</a>', $line ) ) . '</p>';
+					foreach ( $notices as $index => $line ) {
+						if ( null !== $line && '' !== $line ) {
+							$line = preg_replace( '~\[([^\]]*)\]\(([^\)]*)\)~', '<a href="${2}">${1}</a>', $line );
 						}
+						echo '<p style="margin: 0; font-size: 1.1em; color: #fff; text-shadow: 0 1px 1px #b574a8;">' . wp_kses_post( $line ) . '</p>';
+					}
 
 						echo '</div> ';
 					}
@@ -613,7 +616,9 @@ if ( ! class_exists( 'SP_Install' ) ) :
 								$ul = true;
 							}
 
+							if ( null !== $line && '' !== $line ) {
 							$line = preg_replace( '~^\s*\*\s*~', '', htmlspecialchars( $line ) );
+						}
 
 							echo '<li style="width: 50%; margin: 0; float: left; ' . ( $index % 2 == 0 ? 'clear: left;' : '' ) . '">' . esc_html( $line ) . '</li>';
 						} else {

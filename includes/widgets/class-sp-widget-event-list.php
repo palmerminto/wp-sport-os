@@ -6,7 +6,7 @@ class SP_Widget_Event_List extends WP_Widget {
 			'classname'   => 'widget_sportspress widget_sp_event_list',
 			'description' => esc_attr__( 'A list of events.', 'sportspress' ),
 		);
-		parent::__construct( 'sportspress-event-list', esc_attr__( 'Event List', 'sportspress' ), $widget_ops );
+		parent::__construct( 'sportspress-event-list', esc_attr__( 'Fixture List', 'sportspress' ), $widget_ops );
 	}
 
 	function widget( $args, $instance ) {
@@ -241,7 +241,7 @@ class SP_Widget_Event_List extends WP_Widget {
 			<?php esc_attr_e( 'Columns:', 'sportspress' ); ?><br>
 			<?php
 			$the_columns          = array();
-			$the_columns['event'] = esc_attr__( 'Event', 'sportspress' );
+			$the_columns['event'] = esc_attr__( 'Fixture', 'sportspress' );
 
 			if ( 'combined' === $time_format ) {
 

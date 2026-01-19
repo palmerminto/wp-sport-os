@@ -1524,15 +1524,23 @@ if ( ! function_exists( 'sp_update_user_meta_recursive' ) ) {
 
 if ( ! function_exists( 'sp_get_eos_safe_slug' ) ) {
 	function sp_get_eos_safe_slug( $title, $post_id = 'var' ) {
-
-		// String to lowercase
-		$title = strtolower( $title );
+		if ( null === $title || '' === $title ) {
+			$title = '';
+		} else {
+			// String to lowercase
+			$title = strtolower( $title );
+		}
 
 		// Replace all numbers with words
 		$title = sp_numbers_to_words( $title );
 
-		// Remove all other non-alphabet characters
-		$title = preg_replace( '/[^a-z_]/', '', $title );
+		// Ensure title is a string before preg_replace
+		if ( null === $title || '' === $title ) {
+			$title = '';
+		} else {
+			// Remove all other non-alphabet characters
+			$title = preg_replace( '/[^a-z_]/', '', $title );
+		}
 
 		// Convert post ID to words if title is empty
 		if ( $title == '' ) :
@@ -1634,6 +1642,9 @@ if ( ! function_exists( 'sp_solve' ) ) {
 		$parts = explode( ' ', $temp );
 		foreach ( $parts as $key => $value ) :
 			if ( substr( $value, 0, 1 ) == '$' ) :
+				if ( null === $value || '' === $value ) {
+					return 0;
+				}
 				if ( ! array_key_exists( preg_replace( '/[^a-z0-9_]/', '', $value ), $vars ) ) {
 					return 0;
 				}
@@ -1831,8 +1842,8 @@ function sp_get_text_options() {
 			__( 'Date', 'sportspress' ),
 			__( 'Defense', 'sportspress' ),
 			__( 'Details', 'sportspress' ),
-			__( 'Event', 'sportspress' ),
-			__( 'Events', 'sportspress' ),
+			__( 'Fixture', 'sportspress' ),
+			__( 'Fixtures', 'sportspress' ),
 			__( 'Excerpt', 'sportspress' ),
 			__( 'Fixtures', 'sportspress' ),
 			__( 'Full Time', 'sportspress' ),
@@ -1869,7 +1880,7 @@ function sp_get_text_options() {
 			__( 'Total', 'sportspress' ),
 			__( 'Venue', 'sportspress' ),
 			__( 'Video', 'sportspress' ),
-			__( 'View all events', 'sportspress' ),
+			__( 'View all fixtures', 'sportspress' ),
 			__( 'View all players', 'sportspress' ),
 			__( 'View full table', 'sportspress' ),
 			__( 'Visit Site', 'sportspress' ),

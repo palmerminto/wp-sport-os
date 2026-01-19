@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function sp_sanitize_taxonomy_name( $taxonomy ) {
+	if ( null === $taxonomy || '' === $taxonomy ) {
+		return '';
+	}
 	$filtered = strtolower( remove_accents( stripslashes( strip_tags( $taxonomy ) ) ) );
 	$filtered = preg_replace( '/&.+?;/', '', $filtered ); // Kill entities
 	$filtered = str_replace( array( '.', '\'', '"' ), '', $filtered ); // Kill quotes and full stops.
@@ -174,6 +177,10 @@ if ( ! function_exists( 'sp_time_value' ) ) {
 			$timeval = $hours . ':' . $timeval;
 		}
 
+		if ( null === $timeval || '' === $timeval ) {
+			return '';
+		}
+
 		return preg_replace( '/^0/', '', $timeval );
 	}
 }
@@ -228,6 +235,9 @@ if ( ! function_exists( 'sp_rgb_from_hex' ) ) {
 	 * @return string
 	 */
 	function sp_rgb_from_hex( $color ) {
+		if ( null === $color || '' === $color ) {
+			return array( 'R' => 0, 'G' => 0, 'B' => 0 );
+		}
 		$color = str_replace( '#', '', $color );
 		// Convert shorthand colors to full format, e.g. "FFF" -> "FFFFFF"
 		$color = preg_replace( '~^(.)(.)(.)$~', '$1$1$2$2$3$3', $color );
@@ -342,6 +352,9 @@ if ( ! function_exists( 'sp_format_hex' ) ) {
 	 * @return string
 	 */
 	function sp_format_hex( $hex ) {
+		if ( null === $hex || '' === $hex ) {
+			return '';
+		}
 
 		$hex = preg_replace( '/[^A-Fa-f0-9]/', '', $hex );
 		$hex = trim( str_replace( '#', '', $hex ) );
@@ -355,5 +368,6 @@ if ( ! function_exists( 'sp_format_hex' ) ) {
 		if ( $hex ) {
 			return '#' . $hex;
 		}
+		return '';
 	}
 }

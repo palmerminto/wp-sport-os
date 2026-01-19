@@ -67,10 +67,36 @@ if ( ! class_exists( 'SP_Admin_CPT_Table' ) ) :
 		public function custom_columns( $column, $post_id ) {
 			switch ( $column ) :
 				case 'sp_league':
-					echo get_the_terms( $post_id, 'sp_league' ) ? wp_kses_post( the_terms( $post_id, 'sp_league' ) ) : '&mdash;';
+					$terms = get_the_terms( $post_id, 'sp_league' );
+					if ( $terms && ! is_wp_error( $terms ) ) {
+						$term_names = array_filter( array_map( 'strval', wp_list_pluck( $terms, 'name' ) ), function( $name ) {
+							return '' !== trim( $name );
+						} );
+						$term_string = ! empty( $term_names ) ? implode( ', ', $term_names ) : '';
+						if ( '' !== $term_string ) {
+							echo wp_kses_post( $term_string );
+						} else {
+							echo '&mdash;';
+						}
+					} else {
+						echo '&mdash;';
+					}
 					break;
 				case 'sp_season':
-					echo get_the_terms( $post_id, 'sp_season' ) ? wp_kses_post( the_terms( $post_id, 'sp_season' ) ) : '&mdash;';
+					$terms = get_the_terms( $post_id, 'sp_season' );
+					if ( $terms && ! is_wp_error( $terms ) ) {
+						$term_names = array_filter( array_map( 'strval', wp_list_pluck( $terms, 'name' ) ), function( $name ) {
+							return '' !== trim( $name );
+						} );
+						$term_string = ! empty( $term_names ) ? implode( ', ', $term_names ) : '';
+						if ( '' !== $term_string ) {
+							echo wp_kses_post( $term_string );
+						} else {
+							echo '&mdash;';
+						}
+					} else {
+						echo '&mdash;';
+					}
 					break;
 				case 'sp_team':
 					$select = get_post_meta( $post_id, 'sp_select', true );

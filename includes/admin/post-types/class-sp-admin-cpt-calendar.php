@@ -54,7 +54,7 @@ if ( ! class_exists( 'SP_Admin_CPT_Calendar' ) ) :
 					'sp_season' => esc_attr__( 'Season', 'sportspress' ),
 					'sp_venue'  => esc_attr__( 'Venue', 'sportspress' ),
 					'sp_team'   => esc_attr__( 'Team', 'sportspress' ),
-					'sp_events' => esc_attr__( 'Events', 'sportspress' ),
+					'sp_events' => esc_attr__( 'Fixtures', 'sportspress' ),
 					'sp_layout' => esc_attr__( 'Layout', 'sportspress' ),
 				),
 				$existing_columns

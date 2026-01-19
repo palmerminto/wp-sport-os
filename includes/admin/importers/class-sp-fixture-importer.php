@@ -122,7 +122,7 @@ if ( class_exists( 'WP_Importer' ) ) {
 						'post_type'   => 'sp_event',
 						'post_status' => 'publish',
 						'post_date'   => $date,
-						'post_title'  => esc_attr__( 'Event', 'sportspress' ),
+						'post_title'  => esc_attr__( 'Fixture', 'sportspress' ),
 					);
 
 					// Insert event
@@ -226,7 +226,7 @@ if ( class_exists( 'WP_Importer' ) ) {
 								$title = get_the_title( $id );
 
 								// Initialize event name
-								if ( esc_attr__( 'Event', 'sportspress' ) === $title ) {
+								if ( esc_attr__( 'Fixture', 'sportspress' ) === $title ) {
 									$title = '';
 								} else {
 									$title .= ' ' . get_option( 'sportspress_event_teams_delimiter', 'vs' ) . ' ';

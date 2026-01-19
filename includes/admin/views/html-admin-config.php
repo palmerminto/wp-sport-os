@@ -21,7 +21,7 @@ $columns = get_option( 'sportspress_player_columns', 'auto' );
 			<tr valign="top">
 				<th scope="row" class="titledesc">
 					<?php esc_html_e( 'Event Outcomes', 'sportspress' ); ?>
-					<p class="description"><?php esc_html_e( 'Used for events.', 'sportspress' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Used for fixtures.', 'sportspress' ); ?></p>
 				</th>
 				<td class="forminp">
 					<table class="widefat sp-admin-config-table">
@@ -87,7 +87,7 @@ endforeach; else :
 			<tr valign="top">
 				<th scope="row" class="titledesc">
 					<?php esc_html_e( 'Event Results', 'sportspress' ); ?>
-					<p class="description"><?php esc_html_e( 'Used for events.', 'sportspress' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Used for fixtures.', 'sportspress' ); ?></p>
 				</th>
 				<td class="forminp">
 					<legend class="screen-reader-text"><span><?php esc_html_e( 'Event Results', 'sportspress' ); ?></span></legend>
@@ -180,7 +180,7 @@ endforeach; else :
 			<tr valign="top">
 				<th scope="row" class="titledesc">
 					<?php esc_html_e( 'Player Performance', 'sportspress' ); ?>
-					<p class="description"><?php esc_html_e( 'Used for events.', 'sportspress' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Used for fixtures.', 'sportspress' ); ?></p>
 				</th>
 				<td class="forminp">
 					<legend class="screen-reader-text"><span><?php esc_html_e( 'Player Performance', 'sportspress' ); ?></span></legend>

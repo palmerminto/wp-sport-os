@@ -115,7 +115,9 @@ class SP_Meta_Box_Event_Results {
 					continue;
 				}
 				foreach ( $results as $team => $team_results ) {
-					if ( '' === sp_array_value( $team_results, $key, '' ) ) {
+					$current_value = sp_array_value( $team_results, $key, '' );
+					// Only calculate if the field is empty or null (allow recalculation if needed)
+					if ( '' === $current_value || null === $current_value ) {
 						$totals  = array();
 						$players = sp_array_value( $performance, $team, array() );
 						foreach ( $players as $player => $pp ) {
@@ -125,9 +127,29 @@ class SP_Meta_Box_Event_Results {
 								$totals[ $pk ] = $value;
 							}
 						}
-						$totals['eventsplayed']   = 1;
-						$totals                   = apply_filters( 'sportspress_event_result_equation_vars', $totals, $performance, $team );
-						$results[ $team ][ $key ] = sp_solve( $equation, $totals, sp_array_value( $precision, $key, 0 ), '' );
+						$totals['eventsplayed'] = 1;
+						
+						// Add result fields to equation variables so equations can reference other results
+						// Result keys are already post_name slugs (e.g., "firsthalf", "secondhalf")
+						foreach ( $team_results as $result_key => $result_value ) {
+							if ( $result_key === $key || $result_key === 'outcome' ) {
+								continue; // Skip the field we're calculating and outcome
+							}
+							// Result key is already a valid variable name (post_name slug)
+							// Use it directly, but ensure it's a valid variable format
+							$var_name = preg_replace( '/[^a-z0-9_]/', '', strtolower( $result_key ) );
+							if ( ! empty( $var_name ) ) {
+								// Use 0 if empty/null, otherwise use the float value
+								$totals[ $var_name ] = ( '' === $result_value || null === $result_value ) ? 0 : floatval( $result_value );
+							}
+						}
+						
+						$totals                   = apply_filters( 'sportspress_event_result_equation_vars', $totals, $performance, $team, $team_results );
+						$calculated_value        = sp_solve( $equation, $totals, sp_array_value( $precision, $key, 0 ), '' );
+						// Only set if we got a valid result (not empty string or null)
+						if ( '' !== $calculated_value && null !== $calculated_value ) {
+							$results[ $team ][ $key ] = $calculated_value;
+						}
 					}
 				}
 			}
@@ -272,6 +294,7 @@ class SP_Meta_Box_Event_Results {
 		);
 		$dynamic_results = get_posts( $args );
 		$auto_columns    = wp_list_pluck( $dynamic_results, 'post_name' );
+		wp_nonce_field( 'sportspress_save_data', 'sportspress_meta_nonce' );
 		?>
 		<div class="sp-data-table-container">
 			<table class="widefat sp-data-table sp-results-table">

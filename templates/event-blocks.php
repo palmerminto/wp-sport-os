@@ -135,7 +135,7 @@ if ( $show_title && false === $title && $id ) :
 endif;
 
 if ( $title ) {
-	echo '<h4 class="sp-table-caption">' . wp_kses_post( $title ) . '</h4>';
+	echo '<h4 class="sp-table-caption">' . wp_kses_post( null !== $title ? $title : '' ) . '</h4>';
 }
 ?>
 <div class="sp-template sp-template-event-blocks">
@@ -273,7 +273,7 @@ endif;
 	</div>
 	<?php
 	if ( $id && $show_all_events_link ) {
-		echo '<div class="sp-calendar-link sp-view-all-link"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_attr__( 'View all events', 'sportspress' ) . '</a></div>';
+		echo '<div class="sp-calendar-link sp-view-all-link"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_attr__( 'View all fixtures', 'sportspress' ) . '</a></div>';
 	}
 	?>
 </div>

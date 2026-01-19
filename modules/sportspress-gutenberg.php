@@ -84,7 +84,7 @@ if ( ! class_exists( 'SportsPress_Gutenberg' ) ) :
 			$strings = apply_filters(
 				'sportspress_localized_strings',
 				array(
-					'event_calendar'  => esc_attr__( 'Event Calendar', 'sportspress' ),
+					'event_calendar'  => esc_attr__( 'Fixture Calendar', 'sportspress' ),
 					'properties'      => esc_attr__( 'Properties', 'sportspress' ),
 					'title'           => esc_attr__( 'Title', 'sportspress' ),
 					'select_calendar' => sprintf( esc_attr__( 'Select %s:', 'sportspress' ), esc_attr__( 'Calendar', 'sportspress' ) ),

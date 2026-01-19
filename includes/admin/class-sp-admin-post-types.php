@@ -42,6 +42,7 @@ if ( ! class_exists( 'SP_Admin_Post_Types' ) ) :
 			include_once 'post-types/class-sp-admin-cpt-statistic.php';
 			include_once 'post-types/class-sp-admin-cpt-event.php';
 			include_once 'post-types/class-sp-admin-cpt-team.php';
+			include_once 'post-types/class-sp-admin-cpt-club.php';
 			include_once 'post-types/class-sp-admin-cpt-player.php';
 			include_once 'post-types/class-sp-admin-cpt-staff.php';
 			do_action( 'sportspress_include_post_type_handlers' );

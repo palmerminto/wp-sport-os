@@ -24,7 +24,7 @@ if ( ! class_exists( 'SP_Settings_Events' ) ) :
 		 */
 		public function __construct() {
 			$this->id       = 'events';
-			$this->label    = esc_attr__( 'Events', 'sportspress' );
+			$this->label    = esc_attr__( 'Fixtures', 'sportspress' );
 			$this->template = 'event';
 
 			add_filter( 'sportspress_settings_tabs_array', array( $this, 'add_settings_page' ), 20 );
@@ -45,7 +45,7 @@ if ( ! class_exists( 'SP_Settings_Events' ) ) :
 			$settings = array_merge(
 				array(
 					array(
-						'title' => esc_attr__( 'Event Options', 'sportspress' ),
+						'title' => esc_attr__( 'Fixture Options', 'sportspress' ),
 						'type'  => 'title',
 						'desc'  => '',
 						'id'    => 'event_options',
@@ -57,7 +57,7 @@ if ( ! class_exists( 'SP_Settings_Events' ) ) :
 						array(
 							array(
 								'title'   => esc_attr__( 'Link', 'sportspress' ),
-								'desc'    => esc_attr__( 'Link events', 'sportspress' ),
+								'desc'    => esc_attr__( 'Link fixtures', 'sportspress' ),
 								'id'      => 'sportspress_link_events',
 								'default' => 'yes',
 								'type'    => 'checkbox',
@@ -113,7 +113,7 @@ if ( ! class_exists( 'SP_Settings_Events' ) ) :
 								'options'  => array(
 									'team'   => esc_attr__( 'Team vs team', 'sportspress' ),
 								),
-								'desc_tip' => _x( 'Who competes in events?', 'mode setting description', 'sportspress' ),
+								'desc_tip' => _x( 'Who competes in fixtures?', 'mode setting description', 'sportspress' ),
 							),
 
 							array(
@@ -331,7 +331,7 @@ if ( ! class_exists( 'SP_Settings_Events' ) ) :
 				),
 				array(
 					array(
-						'title' => esc_attr__( 'Event Results', 'sportspress' ),
+						'title' => esc_attr__( 'Fixture Results', 'sportspress' ),
 						'type'  => 'title',
 						'desc'  => '',
 						'id'    => 'result_options',

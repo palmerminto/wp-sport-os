@@ -26,9 +26,11 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 			add_filter( 'admin_menu', array( $this, 'menu_clean' ), 5 );
 			add_action( 'admin_menu', array( $this, 'admin_menu' ), 6 );
 			add_action( 'admin_menu', array( $this, 'config_menu' ), 7 );
-		add_action( 'admin_menu', array( $this, 'leagues_menu' ), 20 );
+			add_action( 'admin_menu', array( $this, 'competitions_menu' ), 8 );
+			add_action( 'admin_menu', array( $this, 'leagues_menu' ), 20 );
 		add_action( 'admin_menu', array( $this, 'seasons_menu' ), 21 );
-		add_action( 'admin_menu', array( $this, 'regions_menu' ), 22 );
+		add_action( 'admin_menu', array( $this, 'add_multiple_teams_menu' ), 25 );
+		add_action( 'admin_menu', array( $this, 'bulk_create_fixtures_menu' ), 26 );
 
 			add_action( 'admin_head', array( $this, 'menu_highlight' ) );
 			add_action( 'admin_head', array( $this, 'menu_rename' ) );
@@ -59,10 +61,17 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		}
 
 		/**
+		 * Add Competitions menu item
+		 */
+		public function competitions_menu() {
+			add_menu_page( esc_attr__( 'Competitions', 'sport-os' ), esc_attr__( 'Competitions', 'sport-os' ), 'manage_sportspress', 'competitions', array( $this, 'competitions_page' ), 'dashicons-awards', '51.6' );
+		}
+
+		/**
 		 * Add menu item
 		 */
 		public function leagues_menu() {
-			add_submenu_page( 'sport-os', esc_attr__( 'Leagues', 'sport-os' ), esc_attr__( 'Leagues', 'sport-os' ), 'manage_sportspress', 'edit-tags.php?taxonomy=sp_league' );
+			add_submenu_page( 'competitions', esc_attr__( 'Leagues', 'sport-os' ), esc_attr__( 'Leagues', 'sport-os' ), 'manage_sportspress', 'edit-tags.php?taxonomy=sp_league' );
 		}
 
 		/**
@@ -73,10 +82,31 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		}
 
 		/**
-		 * Add menu item
+		 * Add menu item for Add Multiple Teams
 		 */
-		public function regions_menu() {
-			add_submenu_page( 'sport-os', esc_attr__( 'Regions', 'sport-os' ), esc_attr__( 'Regions', 'sport-os' ), 'manage_sportspress', 'edit-tags.php?taxonomy=sp_region' );
+		public function add_multiple_teams_menu() {
+			add_submenu_page(
+				'edit.php?post_type=sp_team',
+				esc_attr__( 'Add Multiple Teams', 'sportspress' ),
+				esc_attr__( 'Add Multiple Teams', 'sportspress' ),
+				'edit_sp_teams',
+				'sp-add-multiple-teams',
+				array( $this, 'add_multiple_teams_page' )
+			);
+		}
+
+		/**
+		 * Add menu item for Create Fixtures
+		 */
+		public function bulk_create_fixtures_menu() {
+			add_submenu_page(
+				'edit.php?post_type=sp_event',
+				esc_attr__( 'Create Fixtures', 'sportspress' ),
+				esc_attr__( 'Create Fixtures', 'sportspress' ),
+				'edit_sp_events',
+				'sp-bulk-create-fixtures',
+				array( $this, 'bulk_create_fixtures_page' )
+			);
 		}
 
 		/**
@@ -98,9 +128,13 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 			} elseif ( $typenow == 'sp_calendar' ) {
 				$this->highlight_admin_menu( 'edit.php?post_type=sp_event', 'edit.php?post_type=sp_calendar' );
 			} elseif ( $typenow == 'sp_table' ) {
-				$this->highlight_admin_menu( 'edit.php?post_type=sp_team', 'edit.php?post_type=sp_table' );
+				$this->highlight_admin_menu( 'competitions', 'edit.php?post_type=sp_table' );
 			} elseif ( $typenow == 'sp_list' ) {
 				$this->highlight_admin_menu( 'edit.php?post_type=sp_player', 'edit.php?post_type=sp_list' );
+			} elseif ( $screen->id == 'sp_team_page_sp-add-multiple-teams' ) {
+				$this->highlight_admin_menu( 'edit.php?post_type=sp_team', 'sp-add-multiple-teams' );
+			} elseif ( $screen->id == 'sp_event_page_sp-bulk-create-fixtures' ) {
+				$this->highlight_admin_menu( 'edit.php?post_type=sp_event', 'sp-bulk-create-fixtures' );
 			}
 		}
 
@@ -121,8 +155,13 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		public function parent_file( $parent_file ) {
 			global $current_screen;
 			$taxonomy = $current_screen->taxonomy;
-			if ( in_array( $taxonomy, array( 'sp_league', 'sp_season', 'sp_region' ) ) ) {
+			$post_type = $current_screen->post_type;
+			if ( $taxonomy == 'sp_league' ) {
+				$parent_file = 'competitions';
+			} elseif ( in_array( $taxonomy, array( 'sp_season', 'sp_region' ) ) ) {
 				$parent_file = 'sport-os';
+			} elseif ( $post_type == 'sp_table' ) {
+				$parent_file = 'competitions';
 			}
 			return $parent_file;
 		}
@@ -146,12 +185,16 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 			$sportspress_player = array_search( 'edit.php?post_type=sp_player', $menu_order );
 			$sportspress_staff  = array_search( 'edit.php?post_type=sp_staff', $menu_order );
 
+			// Get index of competitions menu
+			$sportspress_competitions = array_search( 'competitions', $menu_order );
+
 			// Loop through menu order and do some rearranging
 			foreach ( $menu_order as $index => $item ) :
 
 				if ( ( ( 'sport-os' ) == $item ) ) :
 					$sportspress_menu_order[] = 'separator-sport-os';
 					$sportspress_menu_order[] = $item;
+					$sportspress_menu_order[] = 'competitions';
 					$sportspress_menu_order[] = 'edit.php?post_type=sp_event';
 					$sportspress_menu_order[] = 'edit.php?post_type=sp_team';
 					$sportspress_menu_order[] = 'edit.php?post_type=sp_player';
@@ -161,6 +204,9 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 					unset( $menu_order[ $sportspress_team ] );
 					unset( $menu_order[ $sportspress_player ] );
 					unset( $menu_order[ $sportspress_staff ] );
+					if ( $sportspress_competitions !== false ) {
+						unset( $menu_order[ $sportspress_competitions ] );
+					}
 
 					// Apply to added menu items
 					$menu_items = apply_filters( 'sportspress_menu_items', array() );
@@ -210,29 +256,47 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 				$menu[ $separator_position ] = array( '', 'read', 'separator-sport-os', '', 'wp-menu-separator sport-os' );
 			endif;
 
-			// Remove "Leagues" and "Seasons" links from Events submenu
+			// Remove auto-created "Competitions" submenu item (WordPress creates this automatically)
+			if ( isset( $submenu['competitions'] ) ) :
+				// Remove the first item which is the auto-created one pointing to the competitions page
+				$submenu['competitions'] = array_filter( $submenu['competitions'], function( $item ) {
+					return $item[2] !== 'competitions';
+				} );
+			endif;
+
+			// Remove "Leagues", "Seasons", and "Regions" links from Fixtures submenu
 			if ( isset( $submenu['edit.php?post_type=sp_event'] ) ) :
 				$submenu['edit.php?post_type=sp_event'] = array_filter( $submenu['edit.php?post_type=sp_event'], array( $this, 'remove_leagues' ) );
 				$submenu['edit.php?post_type=sp_event'] = array_filter( $submenu['edit.php?post_type=sp_event'], array( $this, 'remove_seasons' ) );
+				$submenu['edit.php?post_type=sp_event'] = array_filter( $submenu['edit.php?post_type=sp_event'], array( $this, 'remove_regions' ) );
 			endif;
 
-			// Remove "Venues", "Leagues" and "Seasons" links from Teams submenu
+			// Remove "Venues", "Leagues", "Seasons", and "Regions" links from Teams submenu
 			if ( isset( $submenu['edit.php?post_type=sp_team'] ) ) :
 				$submenu['edit.php?post_type=sp_team'] = array_filter( $submenu['edit.php?post_type=sp_team'], array( $this, 'remove_venues' ) );
 				$submenu['edit.php?post_type=sp_team'] = array_filter( $submenu['edit.php?post_type=sp_team'], array( $this, 'remove_leagues' ) );
 				$submenu['edit.php?post_type=sp_team'] = array_filter( $submenu['edit.php?post_type=sp_team'], array( $this, 'remove_seasons' ) );
+				$submenu['edit.php?post_type=sp_team'] = array_filter( $submenu['edit.php?post_type=sp_team'], array( $this, 'remove_league_tables' ) );
+				$submenu['edit.php?post_type=sp_team'] = array_filter( $submenu['edit.php?post_type=sp_team'], array( $this, 'remove_regions' ) );
 			endif;
 
-			// Remove "Leagues" and "Seasons" links from Players submenu
+			// Remove "Leagues", "Seasons", and "Regions" links from Players submenu
 			if ( isset( $submenu['edit.php?post_type=sp_player'] ) ) :
 				$submenu['edit.php?post_type=sp_player'] = array_filter( $submenu['edit.php?post_type=sp_player'], array( $this, 'remove_leagues' ) );
 				$submenu['edit.php?post_type=sp_player'] = array_filter( $submenu['edit.php?post_type=sp_player'], array( $this, 'remove_seasons' ) );
+				$submenu['edit.php?post_type=sp_player'] = array_filter( $submenu['edit.php?post_type=sp_player'], array( $this, 'remove_regions' ) );
 			endif;
 
-			// Remove "Leagues" and "Seasons" links from Staff submenu
+			// Remove "Leagues", "Seasons", and "Regions" links from Staff submenu
 			if ( isset( $submenu['edit.php?post_type=sp_staff'] ) ) :
 				$submenu['edit.php?post_type=sp_staff'] = array_filter( $submenu['edit.php?post_type=sp_staff'], array( $this, 'remove_leagues' ) );
 				$submenu['edit.php?post_type=sp_staff'] = array_filter( $submenu['edit.php?post_type=sp_staff'], array( $this, 'remove_seasons' ) );
+				$submenu['edit.php?post_type=sp_staff'] = array_filter( $submenu['edit.php?post_type=sp_staff'], array( $this, 'remove_regions' ) );
+			endif;
+
+			// Remove "Regions" links from Clubs & Associations submenu
+			if ( isset( $submenu['edit.php?post_type=sp_club'] ) ) :
+				$submenu['edit.php?post_type=sp_club'] = array_filter( $submenu['edit.php?post_type=sp_club'], array( $this, 'remove_regions' ) );
 			endif;
 
 			$user_roles = $current_user->roles;
@@ -253,11 +317,36 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		}
 
 		/**
+		 * Init the competitions page
+		 */
+		public function competitions_page() {
+			// Redirect to Leagues by default
+			wp_safe_redirect( admin_url( 'edit-tags.php?taxonomy=sp_league' ) );
+			exit;
+		}
+
+		/**
 		 * Init the settings page
 		 */
 		public function settings_page() {
 			include_once 'class-sp-admin-settings.php';
 			SP_Admin_Settings::output();
+		}
+
+		/**
+		 * Init the Add Multiple Teams page
+		 */
+		public function add_multiple_teams_page() {
+			include_once 'class-sp-admin-add-multiple-teams.php';
+			SP_Admin_Add_Multiple_Teams::output();
+		}
+
+		/**
+		 * Init the Create Fixtures page
+		 */
+		public function bulk_create_fixtures_page() {
+			include_once 'class-sp-admin-bulk-create-fixtures.php';
+			SP_Admin_Bulk_Create_Fixtures::output();
 		}
 
 		public function remove_add_new( $arr = array() ) {
@@ -276,8 +365,16 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 			return $arr[0] != esc_attr__( 'Seasons', 'sport-os' );
 		}
 
+		public function remove_regions( $arr = array() ) {
+			return $arr[0] != esc_attr__( 'Regions', 'sportspress' ) && $arr[0] != esc_attr__( 'Regions', 'sport-os' );
+		}
+
 		public function remove_venues( $arr = array() ) {
 			return $arr[0] != esc_attr__( 'Venues', 'sport-os' );
+		}
+
+		public function remove_league_tables( $arr = array() ) {
+			return $arr[0] != esc_attr__( 'League Tables', 'sportspress' );
 		}
 
 		public static function highlight_admin_menu( $p = 'sport-os', $s = 'sport-os' ) {

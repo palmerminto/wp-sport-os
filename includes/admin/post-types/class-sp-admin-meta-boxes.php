@@ -168,7 +168,7 @@ class SP_Admin_Meta_Boxes {
 					'title'    => esc_attr__( 'Details', 'sportspress' ),
 					'save'     => 'SP_Meta_Box_Team_Details::save',
 					'output'   => 'SP_Meta_Box_Team_Details::output',
-					'context'  => 'side',
+					'context'  => 'normal',
 					'priority' => 'default',
 				),
 				'staff'   => array(
@@ -176,7 +176,16 @@ class SP_Admin_Meta_Boxes {
 					'save'     => 'SP_Meta_Box_Team_Staff::save',
 					'output'   => 'SP_Meta_Box_Team_Staff::output',
 					'context'  => 'normal',
-					'priority' => 'high',
+					'priority' => 'low',
+				),
+			),
+			'sp_club'        => array(
+				'details' => array(
+					'title'    => esc_attr__( 'Details', 'sportspress' ),
+					'save'     => 'SP_Meta_Box_Club_Details::save',
+					'output'   => 'SP_Meta_Box_Club_Details::output',
+					'context'  => 'normal',
+					'priority' => 'default',
 				),
 			),
 			'sp_player'      => array(
@@ -293,9 +302,11 @@ class SP_Admin_Meta_Boxes {
 	 * Rename core meta boxes
 	 */
 	public function rename_meta_boxes() {
-		remove_meta_box( 'submitdiv', 'sp_event', 'side' );
-		add_meta_box( 'submitdiv', esc_attr__( 'Event', 'sportspress' ), 'post_submit_meta_box', 'sp_event', 'side', 'high' );
+		// Skip submitdiv for sp_event - it's handled by reorder_meta_boxes() in class-sp-admin-cpt-event.php
+		// which moves it to normal context with core priority
 
+		// Logo will be moved to normal context in reorder_meta_boxes
+		// Keep it in side for now, will be moved later
 		remove_meta_box( 'postimagediv', 'sp_team', 'side' );
 		add_meta_box( 'postimagediv', esc_attr__( 'Logo', 'sportspress' ), 'post_thumbnail_meta_box', 'sp_team', 'side', 'low' );
 

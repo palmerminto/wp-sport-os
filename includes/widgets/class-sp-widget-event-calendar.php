@@ -6,7 +6,7 @@ class SP_Widget_Event_Calendar extends WP_Widget {
 			'classname'   => 'widget_sportspress widget_calendar widget_sp_event_calendar',
 			'description' => esc_attr__( 'A calendar of events.', 'sportspress' ),
 		);
-		parent::__construct( 'sportspress-event-calendar', esc_attr__( 'Event Calendar', 'sportspress' ), $widget_ops );
+		parent::__construct( 'sportspress-event-calendar', esc_attr__( 'Fixture Calendar', 'sportspress' ), $widget_ops );
 	}
 
 	function widget( $args, $instance ) {

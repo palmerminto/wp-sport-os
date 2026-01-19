@@ -650,7 +650,9 @@ class SP_Admin_Setup_Wizard {
 		$timezone_string = sanitize_text_field( wp_unslash( $_POST['timezone_string'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		if ( ! empty( $timezone_string ) && preg_match( '/^UTC[+-]/', $timezone_string ) ) {
 			$gmt_offset      = $timezone_string;
-			$gmt_offset      = preg_replace( '/UTC\+?/', '', $gmt_offset );
+			if ( null !== $gmt_offset && '' !== $gmt_offset ) {
+				$gmt_offset = preg_replace( '/UTC\+?/', '', $gmt_offset );
+			}
 			$timezone_string = '';
 		}
 
@@ -1228,7 +1230,7 @@ class SP_Admin_Setup_Wizard {
 			}
 			$post['post_title'] = implode( ' ' . get_option( 'sportspress_event_teams_delimiter', 'vs' ) . ' ', $team_names );
 		} else {
-			$post['post_title'] = esc_attr__( 'Event', 'sportspress' );
+			$post['post_title'] = esc_attr__( 'Fixture', 'sportspress' );
 		}
 
 		// Insert event

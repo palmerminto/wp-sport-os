@@ -21,7 +21,13 @@ class SP_Meta_Box_Equation {
 	 * Save meta box data
 	 */
 	public static function save( $post_id, $post ) {
-		update_post_meta( $post_id, 'sp_equation', implode( ' ', sp_array_value( $_POST, 'sp_equation', array() ) ) );
+		$equation = sp_array_value( $_POST, 'sp_equation', '' );
+		// Handle both array (from visual builder) and string (from simple text input)
+		if ( is_array( $equation ) ) {
+			$equation = implode( ' ', $equation );
+		}
+		// Trim and save the equation
+		update_post_meta( $post_id, 'sp_equation', trim( $equation ) );
 	}
 
 	public static function builder( $title = 'f(x)', $equation = '', $groups = array() ) {
@@ -35,7 +41,7 @@ class SP_Meta_Box_Equation {
 		foreach ( $groups as $group ) :
 			switch ( $group ) :
 				case 'player_event':
-					$options['Events'] = array(
+					$options['Fixtures'] = array(
 						'$eventsattended' => esc_attr__( 'Attended', 'sportspress' ),
 						'$eventsplayed'   => esc_attr__( 'Played', 'sportspress' ),
 						'$eventsstarted'  => esc_attr__( 'Started', 'sportspress' ),
@@ -44,7 +50,7 @@ class SP_Meta_Box_Equation {
 					);
 					break;
 				case 'team_event':
-					$options['Events'] = array(
+					$options['Fixtures'] = array(
 						'$eventsplayed' => esc_attr__( 'Played', 'sportspress' ),
 						'$eventminutes' => esc_attr__( 'Minutes', 'sportspress' ),
 					);

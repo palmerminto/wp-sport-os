@@ -355,7 +355,7 @@ if ( ! class_exists( 'SP_REST_API' ) ) :
 				array(
 					'get_callback' => 'SP_REST_API::get_post_ids_with_meta',
 					'schema'       => array(
-						'description' => esc_attr__( 'Events', 'sportspress' ),
+						'description' => esc_attr__( 'Fixtures', 'sportspress' ),
 						'type'        => 'array',
 						'context'     => array( 'view' ),
 						'arg_options' => array(

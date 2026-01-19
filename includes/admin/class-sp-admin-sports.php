@@ -148,6 +148,27 @@ class SP_Admin_Sports {
 		foreach ( $results as $index => $result ) {
 			$post = self::get_post_array( $result, $post_type );
 			if ( empty( $post ) ) {
+				// Post might already exist, try to find and update it
+				$post_name = '';
+				if ( is_string( $result ) ) {
+					$post_name = sp_get_eos_safe_slug( $result );
+				} elseif ( is_array( $result ) ) {
+					$post_name = sp_array_value( $result, 'id', sp_get_eos_safe_slug( sp_array_value( $result, 'name', '' ) ) );
+				}
+				if ( ! empty( $post_name ) ) {
+					$existing_post = get_page_by_path( $post_name, OBJECT, $post_type );
+					if ( $existing_post ) {
+						$id = $existing_post->ID;
+						// Update the equation if provided
+						if ( is_array( $result ) && array_key_exists( 'equation', $result ) ) {
+							update_post_meta( $id, 'sp_equation', sp_array_value( $result, 'equation', null ) );
+						}
+						if ( is_array( $result ) && array_key_exists( 'primary', $result ) ) {
+							$primary_result = $post_name;
+						}
+						continue;
+					}
+				}
 				continue;
 			}
 			$id = self::insert_preset_post( $post, $index );

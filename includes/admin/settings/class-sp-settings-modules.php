@@ -35,7 +35,7 @@ if ( ! class_exists( 'SP_Settings_Modules' ) ) :
 				'sportspress_module_sections',
 				array(
 					'general'      => esc_attr__( 'General', 'sportspress' ),
-					'event'        => esc_attr__( 'Events', 'sportspress' ),
+					'event'        => esc_attr__( 'Fixtures', 'sportspress' ),
 					'team'         => esc_attr__( 'Teams', 'sportspress' ),
 					'player_staff' => esc_attr__( 'Players', 'sportspress' ) . ' &amp; ' . esc_attr__( 'Staff', 'sportspress' ),
 					'admin'        => esc_attr__( 'Dashboard', 'sportspress' ),

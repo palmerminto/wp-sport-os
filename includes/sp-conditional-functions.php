@@ -32,7 +32,7 @@ function is_sportspress() {
  */
 if ( ! function_exists( 'sp_post_types' ) ) {
 	function sp_post_types() {
-		return apply_filters( 'sportspress_post_types', array( 'sp_event', 'sp_calendar', 'sp_team', 'sp_table', 'sp_player', 'sp_list', 'sp_staff' ) );
+		return apply_filters( 'sportspress_post_types', array( 'sp_event', 'sp_calendar', 'sp_team', 'sp_club', 'sp_table', 'sp_player', 'sp_list', 'sp_staff' ) );
 	}
 }
 
@@ -44,7 +44,7 @@ if ( ! function_exists( 'sp_post_types' ) ) {
  */
 if ( ! function_exists( 'sp_primary_post_types' ) ) {
 	function sp_primary_post_types() {
-		return apply_filters( 'sportspress_primary_post_types', array( 'sp_event', 'sp_team', 'sp_player', 'sp_staff' ) );
+		return apply_filters( 'sportspress_primary_post_types', array( 'sp_event', 'sp_team', 'sp_club', 'sp_player', 'sp_staff' ) );
 	}
 }
 

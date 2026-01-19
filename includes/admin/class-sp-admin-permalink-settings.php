@@ -31,7 +31,7 @@ if ( ! class_exists( 'SP_Admin_Permalink_Settings' ) ) :
 			$this->slugs = apply_filters(
 				'sportspress_permalink_slugs',
 				array(
-					array( 'event', esc_attr__( 'Events', 'sportspress' ) ),
+					array( 'event', esc_attr__( 'Fixtures', 'sportspress' ) ),
 					array( 'venue', esc_attr__( 'Venues', 'sportspress' ) ),
 					array( 'calendar', esc_attr__( 'Calendars', 'sportspress' ) ),
 					array( 'team', esc_attr__( 'Teams', 'sportspress' ) ),

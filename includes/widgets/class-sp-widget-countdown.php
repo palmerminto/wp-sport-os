@@ -168,7 +168,7 @@ class SP_Widget_Countdown extends WP_Widget {
 		?>
 		</p>
 
-		<p class="sp-dropdown-target"><label for="<?php echo esc_attr( $this->get_field_id( 'id' ) ); ?>"><?php printf( esc_attr__( 'Select %s:', 'sportspress' ), esc_attr__( 'Event', 'sportspress' ) ); ?></label>
+		<p class="sp-dropdown-target"><label for="<?php echo esc_attr( $this->get_field_id( 'id' ) ); ?>"><?php printf( esc_attr__( 'Select %s:', 'sportspress' ), esc_attr__( 'Fixture', 'sportspress' ) ); ?></label>
 		<?php
 		$args = array(
 			'post_type'       => 'sp_event',

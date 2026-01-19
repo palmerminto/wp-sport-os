@@ -35,8 +35,8 @@ if ( ! class_exists( 'SP_Admin_Importers' ) ) :
 				'sportspress_importers',
 				array(
 					'sp_event_csv'   => array(
-						'name'        => esc_attr__( 'SportsPress Events (CSV)', 'sportspress' ),
-						'description' => wp_kses_post( __( 'Import <strong>events</strong> from a csv file.', 'sportspress' ) ),
+						'name'        => esc_attr__( 'SportsPress Fixtures (CSV)', 'sportspress' ),
+						'description' => wp_kses_post( __( 'Import <strong>fixtures</strong> from a csv file.', 'sportspress' ) ),
 						'callback'    => array( $this, 'events_importer' ),
 					),
 					'sp_fixture_csv' => array(
@@ -65,7 +65,7 @@ if ( ! class_exists( 'SP_Admin_Importers' ) ) :
 			if ( 'import.php' !== $pagenow ) {
 				$importers['sp_event_performance_csv'] = array(
 					'name'        => esc_attr__( 'SportsPress Box Score (CSV)', 'sportspress' ),
-					'description' => '<a href="' . admin_url( add_query_arg( array( 'post_type' => 'sp_event' ), 'edit.php' ) ) . '">' . sprintf( esc_attr__( 'Select %s', 'sportspress' ), esc_attr__( 'Event', 'sportspress' ) ) . '</a>',
+					'description' => '<a href="' . admin_url( add_query_arg( array( 'post_type' => 'sp_event' ), 'edit.php' ) ) . '">' . sprintf( esc_attr__( 'Select %s', 'sportspress' ), esc_attr__( 'Fixture', 'sportspress' ) ) . '</a>',
 					'callback'    => array( $this, 'event_performance_importer' ),
 				);
 			}

@@ -187,7 +187,7 @@ if ( ! class_exists( 'SportsPress_Player_Lists' ) ) :
 				'output'   => 'SP_Meta_Box_Team_Lists::output',
 				'save'     => 'SP_Meta_Box_Team_Lists::save',
 				'context'  => 'normal',
-				'priority' => 'high',
+				'priority' => 'low',
 			);
 			$meta_boxes['sp_list']          = array(
 				'shortcode' => array(

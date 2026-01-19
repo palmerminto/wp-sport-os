@@ -518,7 +518,9 @@ endforeach;
 							$timeval = $hours . ':' . $timeval;
 						}
 
-							$timeval = preg_replace( '/^0/', '', $timeval );
+							if ( null !== $timeval && '' !== $timeval ) {
+								$timeval = preg_replace( '/^0/', '', $timeval );
+							}
 						?>
 
 						<input class="sp-player-<?php echo esc_attr( $column ); ?>-input sp-convert-time-input sp-sync-input" type="text" name="sp_times[<?php echo esc_attr( $team_id ); ?>][<?php echo esc_attr( $player_id ); ?>][<?php echo esc_attr( $column ); ?>]" value="<?php echo esc_attr( $timeval ); ?>" placeholder="<?php echo esc_attr( $placeholder ); ?>" />

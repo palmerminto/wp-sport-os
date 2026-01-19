@@ -555,7 +555,7 @@ $identifier = uniqid( 'eventlist_' );
 		// sportspress_responsive_tables_css( $identifier );
 	}
 	if ( $id && $show_all_events_link ) {
-		echo '<div class="sp-calendar-link sp-view-all-link"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_attr__( 'View all events', 'sportspress' ) . '</a></div>';
+		echo '<div class="sp-calendar-link sp-view-all-link"><a href="' . esc_url( get_permalink( $id ) ) . '">' . esc_attr__( 'View all fixtures', 'sportspress' ) . '</a></div>';
 	}
 	?>
 </div>

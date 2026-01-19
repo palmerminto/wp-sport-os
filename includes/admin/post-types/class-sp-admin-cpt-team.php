@@ -39,6 +39,10 @@ if ( ! class_exists( 'SP_Admin_CPT_Team' ) ) :
 			// Filtering
 			add_action( 'restrict_manage_posts', array( $this, 'filters' ) );
 
+			// UX Improvements
+			add_action( 'add_meta_boxes', array( $this, 'hide_empty_meta_boxes' ), 5 );
+			add_action( 'edit_form_after_title', array( $this, 'add_help_text' ) );
+
 			// Call SP_Admin_CPT constructor
 			parent::__construct();
 		}
@@ -138,6 +142,52 @@ if ( ! class_exists( 'SP_Admin_CPT_Team' ) ) :
 			);
 			sp_dropdown_taxonomies( $args );
 		}
+
+		/**
+		 * Hide empty meta boxes on new team posts
+		 */
+		public function hide_empty_meta_boxes() {
+			global $pagenow, $post;
+
+			if ( ( 'post-new.php' !== $pagenow && 'post.php' !== $pagenow ) || ! $post || 'sp_team' !== $post->post_type ) {
+				return;
+			}
+
+			// Remove Slug meta box
+			remove_meta_box( 'slugdiv', 'sp_team', 'normal' ); // Slug
+
+			if ( 'post-new.php' === $pagenow ) {
+				// Hide Staff meta box on new posts (shows "No results found")
+				remove_meta_box( 'sp_staffdiv', 'sp_team', 'normal' );
+
+				// Hide League Tables meta box on new posts (if module is active)
+				remove_meta_box( 'sp_tablesdiv', 'sp_team', 'normal' );
+
+				// Hide Player Lists meta box on new posts (if module is active)
+				remove_meta_box( 'sp_listsdiv', 'sp_team', 'normal' );
+			}
+		}
+
+		/**
+		 * Add contextual help text for new team creation
+		 */
+		public function add_help_text() {
+			global $pagenow, $post;
+
+			if ( 'post-new.php' !== $pagenow || ! $post || ! is_object( $post ) || 'sp_team' !== $post->post_type ) {
+				return;
+			}
+
+			?>
+			<div class="sp-team-help-notice" style="background: #f0f6fc; border-left: 4px solid #2271b1; padding: 12px; margin: 20px 0; border-radius: 4px;">
+				<p style="margin: 0; color: #1d2327;">
+					<strong><?php esc_html_e( 'Quick Start:', 'sportspress' ); ?></strong>
+					<?php esc_html_e( 'Enter the team name, select a region, and optionally add a logo. You can add more details like leagues, seasons, and staff after saving.', 'sportspress' ); ?>
+				</p>
+			</div>
+			<?php
+		}
+
 	}
 
 endif;

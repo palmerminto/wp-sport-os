@@ -51,6 +51,19 @@ if ( ! class_exists( 'SP_Admin_CPT_Event' ) ) :
 			// Post states
 			add_filter( 'display_post_states', array( $this, 'post_states' ), 10, 2 );
 
+			// Screen layout - force single column
+			add_action( 'add_meta_boxes', array( $this, 'force_single_column_layout' ), 5 );
+			// Register submitdiv early - WordPress may not register it for custom post types
+			add_action( 'add_meta_boxes', array( $this, 'register_publish_box' ), 1 );
+			// Remove unwanted meta boxes early
+			add_action( 'add_meta_boxes', array( $this, 'remove_unwanted_meta_boxes' ), 2 );
+			add_action( 'add_meta_boxes', array( $this, 'reorder_meta_boxes' ), 100 );
+			// Fallback: ensure submitdiv is registered after all meta boxes are added
+			add_action( 'admin_head', array( $this, 'ensure_publish_box' ), 999 );
+			// Debug: show registered meta boxes (remove after debugging)
+			add_action( 'admin_footer', array( $this, 'debug_meta_boxes' ), 999 );
+			add_filter( 'screen_layout_columns', array( $this, 'set_screen_layout_columns' ), 10, 2 );
+
 			// Call SP_Admin_CPT constructor
 			parent::__construct();
 		}
@@ -119,7 +132,28 @@ if ( ! class_exists( 'SP_Admin_CPT_Event' ) ) :
 					$team_names = array_reverse( $team_names );
 				}
 
-				$data['post_title'] = implode( ' ' . get_option( 'sportspress_event_teams_delimiter', 'vs' ) . ' ', $team_names );
+				$title = implode( ' ' . get_option( 'sportspress_event_teams_delimiter', 'vs' ) . ' ', $team_names );
+
+				// Add date to title if available
+				$post_date = '';
+				if ( ! empty( $data['post_date'] ) ) {
+					$post_date = $data['post_date'];
+				} elseif ( ! empty( $postarr['post_date'] ) ) {
+					$post_date = $postarr['post_date'];
+				} elseif ( ! empty( $postarr['aa'] ) && ! empty( $postarr['mm'] ) && ! empty( $postarr['jj'] ) ) {
+					// Date from edit form
+					$post_date = sprintf( '%04d-%02d-%02d', $postarr['aa'], $postarr['mm'], $postarr['jj'] );
+					if ( ! empty( $postarr['hh'] ) && ! empty( $postarr['mn'] ) ) {
+						$post_date .= ' ' . sprintf( '%02d:%02d', $postarr['hh'], $postarr['mn'] );
+					}
+				}
+
+				if ( ! empty( $post_date ) ) {
+					$date_formatted = date_i18n( get_option( 'date_format' ), strtotime( $post_date ) );
+					$title = $date_formatted . ' - ' . $title;
+				}
+
+				$data['post_title'] = $title;
 
 			endif;
 
@@ -146,7 +180,7 @@ if ( ! class_exists( 'SP_Admin_CPT_Event' ) ) :
 				),
 				$existing_columns,
 				array(
-					'title' => esc_attr__( 'Event', 'sportspress' ),
+					'title' => esc_attr__( 'Fixture', 'sportspress' ),
 				)
 			);
 			return apply_filters( 'sportspress_event_admin_columns', $columns );
@@ -379,6 +413,380 @@ if ( ! class_exists( 'SP_Admin_CPT_Event' ) ) :
 			}
 
 			return $post_states;
+		}
+
+		/**
+		 * Force single column layout for event edit screen
+		 */
+		public function force_single_column_layout() {
+			global $pagenow, $post;
+
+			if ( ! $post || ! is_object( $post ) || 'sp_event' !== $post->post_type ) {
+				return;
+			}
+
+			if ( 'post.php' !== $pagenow && 'post-new.php' !== $pagenow ) {
+				return;
+			}
+
+			// Force single column layout
+			add_filter( 'get_user_option_screen_layout_sp_event', array( $this, 'force_single_column' ) );
+		}
+
+		/**
+		 * Force single column layout value
+		 *
+		 * @return int
+		 */
+		public function force_single_column() {
+			return 1;
+		}
+
+		/**
+		 * Set screen layout columns to 1
+		 *
+		 * @param array  $columns
+		 * @param object $screen
+		 * @return array
+		 */
+		public function set_screen_layout_columns( $columns, $screen ) {
+			if ( is_object( $screen ) && ( 'sp_event' === $screen->id || 'sp_event' === $screen->post_type ) ) {
+				$columns['sp_event'] = 1;
+			}
+			return $columns;
+		}
+
+		/**
+		 * Register publish box early - WordPress may not register it for custom post types
+		 */
+		public function register_publish_box() {
+			global $typenow, $pagenow;
+			
+			// Check if we're on the event edit screen
+			$screen = get_current_screen();
+			$is_event_screen = false;
+			
+			if ( $screen && 'sp_event' === $screen->post_type ) {
+				$is_event_screen = true;
+			} elseif ( 'sp_event' === $typenow && in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
+				$is_event_screen = true;
+			}
+			
+			if ( ! $is_event_screen ) {
+				return;
+			}
+
+			// Remove from any context first
+			remove_meta_box( 'submitdiv', 'sp_event', 'side' );
+			remove_meta_box( 'submitdiv', 'sp_event', 'normal' );
+			remove_meta_box( 'submitdiv', 'sp_event', 'advanced' );
+			
+			// Register it ourselves in normal context with high priority
+			// Using 'high' instead of 'core' as some WordPress versions filter 'core' priority
+			if ( function_exists( 'post_submit_meta_box' ) ) {
+				add_meta_box( 
+					'submitdiv', 
+					esc_attr__( 'Fixture', 'sportspress' ), 
+					'post_submit_meta_box', 
+					'sp_event', 
+					'normal', 
+					'high' 
+				);
+			}
+		}
+
+		/**
+		 * Remove unwanted meta boxes early (before they're registered)
+		 */
+		public function remove_unwanted_meta_boxes() {
+			global $typenow, $pagenow;
+			
+			// Check if we're on the event edit screen
+			$screen = get_current_screen();
+			$is_event_screen = false;
+			
+			if ( $screen && 'sp_event' === $screen->post_type ) {
+				$is_event_screen = true;
+			} elseif ( 'sp_event' === $typenow && in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
+				$is_event_screen = true;
+			}
+			
+			if ( ! $is_event_screen ) {
+				return;
+			}
+
+			// Remove Specs and Video meta boxes from all contexts
+			foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+				remove_meta_box( 'sp_specsdiv', 'sp_event', $context );
+				remove_meta_box( 'sp_videodiv', 'sp_event', $context );
+			}
+		}
+
+		/**
+		 * Reorder and hide meta boxes for better UX
+		 * Priority order: Event (Publish), Details, Teams, Results, Box Score
+		 */
+		public function reorder_meta_boxes() {
+			global $typenow, $pagenow;
+			
+			// Check if we're on the event edit screen
+			$screen = get_current_screen();
+			$is_event_screen = false;
+			
+			if ( $screen && 'sp_event' === $screen->post_type ) {
+				$is_event_screen = true;
+			} elseif ( 'sp_event' === $typenow && in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
+				$is_event_screen = true;
+			}
+			
+			if ( ! $is_event_screen ) {
+				return;
+			}
+
+			global $wp_meta_boxes;
+			
+			// Ensure submitdiv is in normal/core context (should already be from register_publish_box)
+			// But move it if it's in the wrong place
+			$submitdiv = null;
+			$found_context = null;
+			$found_priority = null;
+			
+			foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+				if ( isset( $wp_meta_boxes['sp_event'][ $context ] ) ) {
+					foreach ( array( 'core', 'high', 'default', 'low' ) as $priority ) {
+						if ( isset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'] ) ) {
+							$submitdiv = $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'];
+							$found_context = $context;
+							$found_priority = $priority;
+							break 2;
+						}
+					}
+				}
+			}
+			
+			// If found but not in normal/high, move it
+			if ( $submitdiv && ( 'normal' !== $found_context || 'high' !== $found_priority ) ) {
+				// Remove from wrong location
+				unset( $wp_meta_boxes['sp_event'][ $found_context ][ $found_priority ]['submitdiv'] );
+				
+				// Add to correct location
+				if ( ! isset( $wp_meta_boxes['sp_event']['normal'] ) ) {
+					$wp_meta_boxes['sp_event']['normal'] = array();
+				}
+				if ( ! isset( $wp_meta_boxes['sp_event']['normal']['high'] ) ) {
+					$wp_meta_boxes['sp_event']['normal']['high'] = array();
+				}
+				$submitdiv['title'] = esc_attr__( 'Fixture', 'sportspress' );
+				$wp_meta_boxes['sp_event']['normal']['high']['submitdiv'] = $submitdiv;
+			} elseif ( ! $submitdiv ) {
+				// If not found at all, register it now
+				if ( function_exists( 'post_submit_meta_box' ) ) {
+					add_meta_box( 
+						'submitdiv', 
+						esc_attr__( 'Fixture', 'sportspress' ), 
+						'post_submit_meta_box', 
+						'sp_event', 
+						'normal', 
+						'high' 
+					);
+				}
+			}
+
+			// Reorder essential meta boxes to ensure correct priority order
+			// Priority order: Event (core), Details (high), Teams (high), Results (high), Box Score (high)
+			// WordPress orders by: core > high > default > low
+			// Within same priority, order is determined by registration order
+			// We'll adjust the priorities slightly to ensure correct order
+			global $wp_meta_boxes;
+			if ( isset( $wp_meta_boxes['sp_event']['normal'] ) ) {
+				// Ensure Details comes first after Event
+				if ( isset( $wp_meta_boxes['sp_event']['normal']['high']['sp_detailsdiv'] ) ) {
+					$wp_meta_boxes['sp_event']['normal']['high']['sp_detailsdiv']['priority'] = 'high';
+				}
+				// Teams, Results, and Performance (Box Score) will follow in their registration order
+			}
+			
+			// Hide unnecessary meta boxes
+			remove_meta_box( 'sp_formatdiv', 'sp_event', 'side' );
+			remove_meta_box( 'sp_modediv', 'sp_event', 'side' );
+			remove_meta_box( 'sp_shortcodediv', 'sp_event', 'side' );
+			remove_meta_box( 'sp_regiondiv', 'sp_event', 'side' );
+			remove_meta_box( 'postimagediv', 'sp_event', 'side' ); // Featured Image
+			remove_meta_box( 'postexcerpt', 'sp_event', 'normal' ); // Excerpt
+			remove_meta_box( 'authordiv', 'sp_event', 'normal' ); // Author/User
+			remove_meta_box( 'commentsdiv', 'sp_event', 'normal' ); // Comments
+			remove_meta_box( 'commentstatusdiv', 'sp_event', 'normal' ); // Discussion
+			remove_meta_box( 'trackbacksdiv', 'sp_event', 'normal' ); // Trackbacks
+			remove_meta_box( 'slugdiv', 'sp_event', 'normal' ); // Slug
+			remove_meta_box( 'pageparentdiv', 'sp_event', 'side' ); // Page Attributes
+			
+			// Hide module-specific meta boxes if they exist (remove from all contexts)
+			foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+				remove_meta_box( 'sp_specsdiv', 'sp_event', $context ); // Event Specs
+				remove_meta_box( 'sp_videodiv', 'sp_event', $context ); // Video
+				remove_meta_box( 'sp_officialsdiv', 'sp_event', $context ); // Officials
+			}
+		}
+
+		/**
+		 * Render publish box (fallback if WordPress core function not available)
+		 */
+		public function render_publish_box( $post ) {
+			post_submit_meta_box( $post );
+		}
+
+		/**
+		 * Fallback: Ensure Publish box is registered after all meta boxes are added
+		 * This runs in admin_head to directly manipulate the global if needed
+		 */
+		public function ensure_publish_box() {
+			global $typenow, $pagenow;
+			
+			// Check if we're on the event edit screen
+			$screen = get_current_screen();
+			$is_event_screen = false;
+			
+			if ( $screen && 'sp_event' === $screen->post_type ) {
+				$is_event_screen = true;
+			} elseif ( 'sp_event' === $typenow && in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
+				$is_event_screen = true;
+			}
+			
+			if ( ! $is_event_screen ) {
+				return;
+			}
+
+			global $wp_meta_boxes;
+			
+			// Check if submitdiv exists in normal context (check all priorities)
+			$exists = false;
+			foreach ( array( 'core', 'high', 'default', 'low' ) as $priority ) {
+				if ( isset( $wp_meta_boxes['sp_event']['normal'][ $priority ]['submitdiv'] ) ) {
+					$exists = true;
+					break;
+				}
+			}
+			
+			// Remove unwanted meta boxes from global array
+			foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+				if ( isset( $wp_meta_boxes['sp_event'][ $context ] ) ) {
+					foreach ( array( 'core', 'high', 'default', 'low' ) as $priority ) {
+						// Remove Specs and Video
+						if ( isset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['sp_specsdiv'] ) ) {
+							unset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['sp_specsdiv'] );
+						}
+						if ( isset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['sp_videodiv'] ) ) {
+							unset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['sp_videodiv'] );
+						}
+					}
+				}
+			}
+			
+			// If it doesn't exist, add it directly to the global
+			if ( ! $exists && function_exists( 'post_submit_meta_box' ) ) {
+				// Remove from any other context first
+				foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+					if ( isset( $wp_meta_boxes['sp_event'][ $context ] ) ) {
+						foreach ( array( 'core', 'high', 'default', 'low' ) as $priority ) {
+							if ( isset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'] ) ) {
+								unset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'] );
+							}
+						}
+					}
+				}
+				
+				// Ensure arrays exist
+				if ( ! isset( $wp_meta_boxes['sp_event'] ) ) {
+					$wp_meta_boxes['sp_event'] = array();
+				}
+				if ( ! isset( $wp_meta_boxes['sp_event']['normal'] ) ) {
+					$wp_meta_boxes['sp_event']['normal'] = array();
+				}
+				if ( ! isset( $wp_meta_boxes['sp_event']['normal']['high'] ) ) {
+					$wp_meta_boxes['sp_event']['normal']['high'] = array();
+				}
+				
+				// Add the meta box directly to global
+				$wp_meta_boxes['sp_event']['normal']['high']['submitdiv'] = array(
+					'id'       => 'submitdiv',
+					'title'    => esc_attr__( 'Fixture', 'sportspress' ),
+					'callback' => 'post_submit_meta_box',
+					'args'     => null,
+					'context'  => 'normal',
+					'priority' => 'high',
+				);
+			}
+		}
+
+		/**
+		 * Debug: Output registered meta boxes to help troubleshoot
+		 * Remove this method after debugging
+		 */
+		public function debug_meta_boxes() {
+			global $typenow, $pagenow, $wp_meta_boxes;
+			
+			// Only show on event edit screens
+			$screen = get_current_screen();
+			$is_event_screen = false;
+			
+			if ( $screen && 'sp_event' === $screen->post_type ) {
+				$is_event_screen = true;
+			} elseif ( 'sp_event' === $typenow && in_array( $pagenow, array( 'post.php', 'post-new.php' ), true ) ) {
+				$is_event_screen = true;
+			}
+			
+			if ( ! $is_event_screen ) {
+				return;
+			}
+			
+			// Only show to admins
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
+			
+			?>
+			<script type="text/javascript">
+			console.log('=== SP_EVENT META BOXES DEBUG ===');
+			console.log('Screen:', <?php echo json_encode( $screen ? $screen->id : 'null' ); ?>);
+			console.log('Post Type:', <?php echo json_encode( $typenow ); ?>);
+			console.log('Page:', <?php echo json_encode( $pagenow ); ?>);
+			console.log('post_submit_meta_box exists:', <?php echo function_exists( 'post_submit_meta_box' ) ? 'true' : 'false'; ?>);
+			
+			<?php
+			if ( isset( $wp_meta_boxes['sp_event'] ) ) {
+				?>
+				console.log('Registered Meta Boxes:', <?php echo json_encode( $wp_meta_boxes['sp_event'], JSON_PRETTY_PRINT ); ?>);
+				<?php
+				// Check specifically for submitdiv
+				$found_submitdiv = false;
+				foreach ( array( 'side', 'normal', 'advanced' ) as $context ) {
+					if ( isset( $wp_meta_boxes['sp_event'][ $context ] ) ) {
+						foreach ( array( 'core', 'high', 'default', 'low' ) as $priority ) {
+							if ( isset( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'] ) ) {
+								$found_submitdiv = true;
+								?>
+								console.log('SUBMITDIV FOUND in context: <?php echo esc_js( $context ); ?>, priority: <?php echo esc_js( $priority ); ?>');
+								console.log('Submitdiv details:', <?php echo json_encode( $wp_meta_boxes['sp_event'][ $context ][ $priority ]['submitdiv'], JSON_PRETTY_PRINT ); ?>);
+								<?php
+								break 2;
+							}
+						}
+					}
+				}
+				if ( ! $found_submitdiv ) {
+					?>
+					console.error('SUBMITDIV NOT FOUND in registered meta boxes!');
+					<?php
+				}
+			} else {
+				?>
+				console.error('No meta boxes registered for sp_event!');
+				<?php
+			}
+			?>
+			console.log('=== END DEBUG ===');
+			</script>
+			<?php
 		}
 	}
 

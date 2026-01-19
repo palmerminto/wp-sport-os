@@ -24,6 +24,11 @@ class SP_Meta_Box_Event_Teams {
 		$limit     = get_option( 'sportspress_event_teams', 2 );
 		$teams     = (array) get_post_meta( $post->ID, 'sp_team', false );
 		$post_type = sp_get_post_mode_type( $post->ID );
+		
+		// Get team filter settings
+		$team_filter_type = get_post_meta( $post->ID, 'sp_team_filter_type', true );
+		$team_filter_id   = get_post_meta( $post->ID, 'sp_team_filter_id', true );
+		
 		if ( $limit && 'sp_player' !== $post_type ) {
 			for ( $i = 0; $i < $limit; $i ++ ) :
 				$team = array_shift( $teams );
@@ -34,13 +39,33 @@ class SP_Meta_Box_Event_Teams {
 					$args = array(
 						'post_type'        => $post_type,
 						'name'             => 'sp_team[]',
-						'class'            => 'sportspress-pages',
+						'id'               => 'sp_team_' . $i,
+						'class'            => 'sportspress-pages sp-team-select',
 						'show_option_none' => esc_attr__( '&mdash; None &mdash;', 'sportspress' ),
 						'values'           => 'ID',
 						'selected'         => $team,
 						'chosen'           => true,
 						'tax_query'        => array(),
+						'meta_query'       => array(),
 					);
+					
+					// Filter by region or club/association
+					if ( $team_filter_type && $team_filter_id ) {
+						if ( 'region' === $team_filter_type ) {
+							$args['tax_query'][] = array(
+								'taxonomy' => 'sp_region',
+								'field'    => 'term_id',
+								'terms'    => $team_filter_id,
+							);
+						} elseif ( 'club' === $team_filter_type ) {
+							$args['meta_query'][] = array(
+								'key'   => 'sp_club_id',
+								'value' => $team_filter_id,
+								'compare' => '=',
+							);
+						}
+					}
+					
 					if ( 'yes' == get_option( 'sportspress_event_filter_teams_by_league', 'no' ) ) {
 						$league_id = sp_get_the_term_id( $post->ID, 'sp_league', 0 );
 						if ( $league_id ) {
@@ -59,8 +84,23 @@ class SP_Meta_Box_Event_Teams {
 							);
 						}
 					}
+					
+					// Set relation for tax_query if we have multiple tax queries
+					if ( count( $args['tax_query'] ) > 1 ) {
+						$args['tax_query']['relation'] = 'AND';
+					}
+					
+					// Remove empty arrays
+					if ( empty( $args['tax_query'] ) ) {
+						unset( $args['tax_query'] );
+					}
+					if ( empty( $args['meta_query'] ) ) {
+						unset( $args['meta_query'] );
+					}
+					
 					if ( ! sp_dropdown_pages( $args ) ) {
 						unset( $args['tax_query'] );
+						unset( $args['meta_query'] );
 						sp_dropdown_pages( $args );
 					}
 					?>
@@ -131,13 +171,47 @@ class SP_Meta_Box_Event_Teams {
 			$args = array(
 				'post_type'   => $post_type,
 				'name'        => 'sp_team[]',
+				'id'          => 'sp_team_multiple',
 				'selected'    => $teams,
 				'values'      => 'ID',
-				'class'       => 'widefat',
+				'class'       => 'widefat sp-team-select',
 				'property'    => 'multiple',
 				'chosen'      => true,
 				'placeholder' => esc_attr__( 'None', 'sportspress' ),
+				'tax_query'   => array(),
+				'meta_query'  => array(),
 			);
+			
+			// Filter by region or club/association
+			if ( $team_filter_type && $team_filter_id ) {
+				if ( 'region' === $team_filter_type ) {
+					$args['tax_query'][] = array(
+						'taxonomy' => 'sp_region',
+						'field'    => 'term_id',
+						'terms'    => $team_filter_id,
+					);
+				} elseif ( 'club' === $team_filter_type ) {
+					$args['meta_query'][] = array(
+						'key'   => 'sp_club_id',
+						'value' => $team_filter_id,
+						'compare' => '=',
+					);
+				}
+			}
+			
+			// Set relation for tax_query if we have multiple tax queries
+			if ( count( $args['tax_query'] ) > 1 ) {
+				$args['tax_query']['relation'] = 'AND';
+			}
+			
+			// Remove empty arrays
+			if ( empty( $args['tax_query'] ) ) {
+				unset( $args['tax_query'] );
+			}
+			if ( empty( $args['meta_query'] ) ) {
+				unset( $args['meta_query'] );
+			}
+			
 			if ( ! sp_dropdown_pages( $args ) ) :
 				sp_post_adder( $post_type, esc_attr__( 'Add New', 'sportspress' ) );
 			endif;

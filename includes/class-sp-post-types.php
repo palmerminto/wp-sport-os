@@ -144,7 +144,7 @@ class SP_Post_types {
 					'rest_base'             => 'regions',
 				)
 			);
-			$object_types = apply_filters( 'sportspress_region_object_types', array( 'sp_event', 'sp_calendar', 'sp_team', 'sp_table', 'sp_player', 'sp_list', 'sp_staff' ) );
+			$object_types = apply_filters( 'sportspress_region_object_types', array( 'sp_event', 'sp_calendar', 'sp_team', 'sp_table', 'sp_player', 'sp_list', 'sp_staff', 'sp_club' ) );
 			register_taxonomy( 'sp_region', $object_types, $args );
 			foreach ( $object_types as $object_type ) :
 				register_taxonomy_for_object_type( 'sp_region', $object_type );
@@ -481,13 +481,13 @@ class SP_Post_types {
 
 		$args = array(
 			'labels'                => array(
-				'name'               => esc_attr__( 'Events', 'sportspress' ),
-				'singular_name'      => esc_attr__( 'Event', 'sportspress' ),
-				'add_new'      	     => esc_attr__( 'Add New Event', 'sportspress' ),
-				'add_new_item'       => esc_attr__( 'Add New Event', 'sportspress' ),
-				'edit_item'          => esc_attr__( 'Edit Event', 'sportspress' ),
+				'name'               => esc_attr__( 'Fixtures', 'sportspress' ),
+				'singular_name'      => esc_attr__( 'Fixture', 'sportspress' ),
+				'add_new'      	     => esc_attr__( 'Add New Fixture', 'sportspress' ),
+				'add_new_item'       => esc_attr__( 'Add New Fixture', 'sportspress' ),
+				'edit_item'          => esc_attr__( 'Edit Fixture', 'sportspress' ),
 				'new_item'           => esc_attr__( 'New', 'sportspress' ),
-				'view_item'          => esc_attr__( 'View Event', 'sportspress' ),
+				'view_item'          => esc_attr__( 'View Fixture', 'sportspress' ),
 				'search_items'       => esc_attr__( 'Search', 'sportspress' ),
 				'not_found'          => esc_attr__( 'No results found.', 'sportspress' ),
 				'not_found_in_trash' => esc_attr__( 'No results found.', 'sportspress' ),
@@ -500,7 +500,7 @@ class SP_Post_types {
 			'exclude_from_search'   => false,
 			'hierarchical'          => false,
 			'rewrite'               => array( 'slug' => get_option( 'sportspress_event_slug', 'event' ) ),
-			'supports'              => array( 'title', 'editor', 'author', 'thumbnail', 'excerpt' ),
+			'supports'              => array( 'title', 'author', 'thumbnail' ),
 			'has_archive'           => false,
 			'show_in_nav_menus'     => true,
 			'menu_icon'             => 'dashicons-calendar',
@@ -540,7 +540,7 @@ class SP_Post_types {
 			'exclude_from_search'   => false,
 			'hierarchical'          => true,
 			'rewrite'               => array( 'slug' => get_option( 'sportspress_team_slug', 'team' ) ),
-			'supports'              => array( 'title', 'editor', 'author', 'thumbnail', 'page-attributes', 'excerpt' ),
+			'supports'              => array( 'title', 'editor', 'thumbnail' ),
 			'has_archive'           => false,
 			'show_in_nav_menus'     => true,
 			'menu_icon'             => 'dashicons-shield-alt',
@@ -554,6 +554,43 @@ class SP_Post_types {
 		endif;
 
 		register_post_type( 'sp_team', apply_filters( 'sportspress_register_post_type_team', $args ) );
+
+		// Register Clubs & Associations post type
+		$args = array(
+			'labels'                => array(
+				'name'                  => esc_attr__( 'Clubs & Associations', 'sportspress' ),
+				'singular_name'         => esc_attr__( 'Club / Association', 'sportspress' ),
+				'add_new'               => esc_attr__( 'Add New', 'sportspress' ),
+				'add_new_item'          => esc_attr__( 'Add New Club / Association', 'sportspress' ),
+				'edit_item'             => esc_attr__( 'Edit Club / Association', 'sportspress' ),
+				'new_item'              => esc_attr__( 'New', 'sportspress' ),
+				'view_item'             => esc_attr__( 'View Club / Association', 'sportspress' ),
+				'search_items'          => esc_attr__( 'Search', 'sportspress' ),
+				'not_found'             => esc_attr__( 'No results found.', 'sportspress' ),
+				'not_found_in_trash'    => esc_attr__( 'No results found.', 'sportspress' ),
+				'featured_image'        => esc_attr__( 'Logo', 'sportspress' ),
+				'set_featured_image'    => esc_attr__( 'Select Logo', 'sportspress' ),
+				'remove_featured_image' => esc_attr__( 'Remove Logo', 'sportspress' ),
+				'use_featured_image'    => esc_attr__( 'Select Logo', 'sportspress' ),
+			),
+			'public'                => true,
+			'show_ui'               => true,
+			'capability_type'       => 'sp_team',
+			'map_meta_cap'          => true,
+			'publicly_queryable'    => true,
+			'exclude_from_search'   => false,
+			'hierarchical'          => false,
+			'rewrite'               => array( 'slug' => get_option( 'sportspress_club_slug', 'club' ) ),
+			'supports'              => array( 'title', 'editor', 'thumbnail' ),
+			'has_archive'           => false,
+			'show_in_nav_menus'     => true,
+			'menu_icon'             => 'dashicons-building',
+			'show_in_rest'          => true,
+			'rest_controller_class' => 'SP_REST_Posts_Controller',
+			'rest_base'             => 'clubs',
+		);
+
+		register_post_type( 'sp_club', apply_filters( 'sportspress_register_post_type_club', $args ) );
 
 		register_post_type(
 			'sp_player',

@@ -115,14 +115,20 @@ class SP_Admin_Taxonomies {
 			</select>
 			<p class="description"><?php esc_html_e( 'Select a Region or mark as National. This field is required.', 'sportspress' ); ?></p>
 		</div>
-		<?php if ( function_exists( 'get_term_meta' ) ) { ?>
-		<div class="form-field">
-			<label for="sp_order"><?php esc_html_e( 'Order', 'sportspress' ); ?></label>
-			<input name="sp_order" class="sp-number-input" type="text" step="1" size="4" id="sp_order" value="0">
-		</div>
-		<?php } ?>
+		<style type="text/css">
+		.taxonomy-sp_league .form-field.term-parent-wrap,
+		.taxonomy-sp_league .form-field label[for="parent"],
+		.taxonomy-sp_league #parent {
+			display: none !important;
+		}
+		</style>
 		<script type="text/javascript">
 		jQuery(document).ready(function($) {
+			// Hide Parent field
+			$('.taxonomy-sp_league .form-field.term-parent-wrap').hide();
+			$('.taxonomy-sp_league #parent').closest('.form-field').hide();
+			
+			// Validate form submission
 			$('#addtag').on('submit', function(e) {
 				var regionValue = $('#sp_league_region').val();
 				if (!regionValue || regionValue === '') {
@@ -150,7 +156,6 @@ class SP_Admin_Taxonomies {
 		$region_id = get_term_meta( $t_id, 'sp_league_region', true );
 		$is_national = get_term_meta( $t_id, 'sp_league_is_national', true );
 		$selected_value = $is_national ? 'national' : ( $region_id ? $region_id : '' );
-		$order = get_term_meta( $t_id, 'sp_order', true );
 		?>
 		<tr class="form-field">
 			<th scope="row" valign="top">
@@ -180,14 +185,20 @@ class SP_Admin_Taxonomies {
 				<p class="description"><?php esc_html_e( 'Select a Region or mark as National. This field is required.', 'sportspress' ); ?></p>
 			</td>
 		</tr>
-		<?php if ( function_exists( 'get_term_meta' ) ) { ?>
-		<tr class="form-field">
-			<th scope="row" valign="top"><label for="sp_order"><?php esc_html_e( 'Order', 'sportspress' ); ?></label></th>
-			<td><input name="sp_order" class="sp-number-input" type="text" step="1" size="4" id="sp_order" value="<?php echo (int) $order; ?>"></td>
-		</tr>
-		<?php } ?>
+		<style type="text/css">
+		.taxonomy-sp_league .form-field.term-parent-wrap,
+		.taxonomy-sp_league .form-field label[for="parent"],
+		.taxonomy-sp_league #parent {
+			display: none !important;
+		}
+		</style>
 		<script type="text/javascript">
 		jQuery(document).ready(function($) {
+			// Hide Parent field
+			$('.taxonomy-sp_league .form-field.term-parent-wrap').hide();
+			$('.taxonomy-sp_league #parent').closest('.form-field').hide();
+			
+			// Validate form submission
 			$('#edittag').on('submit', function(e) {
 				var regionValue = $('#sp_league_region').val();
 				if (!regionValue || regionValue === '') {
@@ -301,9 +312,6 @@ class SP_Admin_Taxonomies {
 				delete_term_meta( $term_id, 'sp_league_is_national' );
 			}
 		}
-
-		// Save order
-		update_term_meta( $term_id, 'sp_order', (int) sp_array_value( $_POST, 'sp_order', 0, 'int' ) );
 	}
 
 	/**
@@ -537,10 +545,6 @@ class SP_Admin_Taxonomies {
 
 		$new_columns['sp_region'] = esc_attr__( 'Region / Nation', 'sportspress' );
 
-		if ( function_exists( 'get_term_meta' ) ) {
-			$new_columns['sp_order'] = esc_attr__( 'Order', 'sportspress' );
-		}
-
 		if ( array_key_exists( 'posts', $columns ) ) {
 			$new_columns['posts'] = $columns['posts'];
 
@@ -576,15 +580,13 @@ class SP_Admin_Taxonomies {
 			} else {
 				$columns = '<span style="color: #d63638;">' . esc_html__( 'Not assigned', 'sportspress' ) . '</span>';
 			}
-		} elseif ( $column == 'sp_order' ) {
-			$columns = (int) get_term_meta( $id, 'sp_order', true );
 		}
 
 		return $columns;
 	}
 
 	/**
-	 * Posts column changed to Events in admin.
+	 * Posts column changed to Fixtures in admin.
 	 *
 	 * @access public
 	 * @param mixed $columns

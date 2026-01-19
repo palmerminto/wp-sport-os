@@ -252,7 +252,9 @@ class SP_Event extends SP_Custom_Post {
 								$timeval = $hours . ':' . $timeval;
 							}
 
-							$timeval = preg_replace( '/^0/', '', $timeval );
+							if ( null !== $timeval && '' !== $timeval ) {
+								$timeval = preg_replace( '/^0/', '', $timeval );
+							}
 
 							$performance[ $team ][ $player ][ $performance_key ] = $timeval;
 						endforeach;

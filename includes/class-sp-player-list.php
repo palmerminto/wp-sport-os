@@ -27,7 +27,7 @@ class SP_Player_List extends SP_Secondary_Post {
 		if ( is_array( $this->columns ) ) {
 			$this->columns = array_filter( $this->columns );
 		} else {
-			$this->columns = array( 'number', 'team', 'position' );
+			$this->columns = array();
 		}
 	}
 
@@ -887,7 +887,9 @@ endif;
 							$timeval = $hours . ':' . $timeval;
 						}
 
-						$timeval = preg_replace( '/^0/', '', $timeval );
+						if ( null !== $timeval && '' !== $timeval ) {
+							$timeval = preg_replace( '/^0/', '', $timeval );
+						}
 
 						$placeholders[ $player ][ $key ] = $timeval;
 					endforeach;
@@ -936,7 +938,9 @@ endif;
 							$timeval = $hours . ':' . $timeval;
 						}
 
-						$timeval = preg_replace( '/^0/', '', $timeval );
+						if ( null !== $timeval && '' !== $timeval ) {
+							$timeval = preg_replace( '/^0/', '', $timeval );
+						}
 
 						$merged[ $player ][ $key ] = $timeval;
 					endforeach;

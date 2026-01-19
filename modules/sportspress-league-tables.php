@@ -90,10 +90,10 @@ if ( ! class_exists( 'SportsPress_League_Tables' ) ) :
 						'exclude_from_search'   => false,
 						'hierarchical'          => false,
 						'rewrite'               => array( 'slug' => get_option( 'sportspress_table_slug', 'table' ) ),
-						'supports'              => array( 'title', 'editor', 'page-attributes', 'thumbnail' ),
+						'supports'              => array( 'title', 'editor' ),
 						'has_archive'           => false,
 						'show_in_nav_menus'     => true,
-						'show_in_menu'          => 'edit.php?post_type=sp_team',
+						'show_in_menu'          => 'competitions',
 						'show_in_admin_bar'     => true,
 						'show_in_rest'          => true,
 						'rest_controller_class' => 'SP_REST_Posts_Controller',
@@ -109,6 +109,12 @@ if ( ! class_exists( 'SportsPress_League_Tables' ) ) :
 		public function remove_meta_boxes() {
 			remove_meta_box( 'sp_seasondiv', 'sp_table', 'side' );
 			remove_meta_box( 'sp_leaguediv', 'sp_table', 'side' );
+			remove_meta_box( 'slugdiv', 'sp_table', 'normal' ); // Slug
+			remove_meta_box( 'pageparentdiv', 'sp_table', 'side' ); // Post Attributes
+			remove_meta_box( 'postimagediv', 'sp_table', 'side' ); // Featured Image
+			remove_meta_box( 'sp_modediv', 'sp_table', 'side' ); // Mode
+			remove_meta_box( 'sp_shortcodediv', 'sp_table', 'side' ); // Shortcode
+			remove_meta_box( 'sp_formatdiv', 'sp_table', 'side' ); // Layout
 		}
 
 		/**
@@ -178,29 +184,9 @@ if ( ! class_exists( 'SportsPress_League_Tables' ) ) :
 				'output'   => 'SP_Meta_Box_Team_Tables::output',
 				'save'     => 'SP_Meta_Box_Team_Tables::save',
 				'context'  => 'normal',
-				'priority' => 'high',
+				'priority' => 'low',
 			);
 			$meta_boxes['sp_table']          = array(
-				'mode'      => array(
-					'title'    => esc_attr__( 'Mode', 'sportspress' ),
-					'save'     => 'SP_Meta_Box_Table_Mode::save',
-					'output'   => 'SP_Meta_Box_Table_Mode::output',
-					'context'  => 'side',
-					'priority' => 'default',
-				),
-				'shortcode' => array(
-					'title'    => esc_attr__( 'Shortcode', 'sportspress' ),
-					'output'   => 'SP_Meta_Box_Table_Shortcode::output',
-					'context'  => 'side',
-					'priority' => 'default',
-				),
-				'format'    => array(
-					'title'    => esc_attr__( 'Layout', 'sportspress' ),
-					'save'     => 'SP_Meta_Box_Table_Format::save',
-					'output'   => 'SP_Meta_Box_Table_Format::output',
-					'context'  => 'side',
-					'priority' => 'default',
-				),
 				'details'   => array(
 					'title'    => esc_attr__( 'Details', 'sportspress' ),
 					'save'     => 'SP_Meta_Box_Table_Details::save',
@@ -290,7 +276,7 @@ if ( ! class_exists( 'SportsPress_League_Tables' ) ) :
 							'id'                => 'sportspress_form_limit',
 							'class'             => 'small-text',
 							'default'           => '5',
-							'desc'              => esc_attr__( 'events', 'sportspress' ),
+							'desc'              => esc_attr__( 'fixtures', 'sportspress' ),
 							'type'              => 'number',
 							'custom_attributes' => array(
 								'min'  => 1,

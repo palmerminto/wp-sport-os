@@ -160,7 +160,7 @@ if ( class_exists( 'WP_Importer' ) ) {
 					),
 					'post.php'
 				)
-			) ) . '">' . esc_html__( 'View Event', 'sportspress' ) . '</a>' . '</p>';
+			) ) . '">' . esc_html__( 'View Fixture', 'sportspress' ) . '</a>' . '</p>';
 
 			do_action( 'import_end' );
 		}
@@ -188,7 +188,7 @@ if ( class_exists( 'WP_Importer' ) ) {
 				echo '<p>' . wp_kses_post( sprintf( __( 'Box scores need to be defined with columns in a specific order. <a href="%s">Click here to download a sample</a>.', 'sportspress' ), esc_url( plugin_dir_url( SP_PLUGIN_FILE ) ) . 'dummy-data/event-performance-sample.csv' ) ) . '</p>';
 				wp_import_upload_form( add_query_arg( $args, 'admin.php' ) );
 			} else {
-				echo '<p><a href="' . esc_url( admin_url( add_query_arg( array( 'post_type' => 'sp_event' ), 'edit.php' ) ) ) . '">' . sprintf( esc_html__( 'Select %s', 'sportspress' ), esc_html__( 'Event', 'sportspress' ) ) . '</a></p>';
+				echo '<p><a href="' . esc_url( admin_url( add_query_arg( array( 'post_type' => 'sp_event' ), 'edit.php' ) ) ) . '">' . sprintf( esc_html__( 'Select %s', 'sportspress' ), esc_html__( 'Fixture', 'sportspress' ) ) . '</a></p>';
 			}
 
 			echo '</div>';

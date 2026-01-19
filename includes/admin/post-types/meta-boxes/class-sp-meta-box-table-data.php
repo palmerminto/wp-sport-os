@@ -23,7 +23,25 @@ class SP_Meta_Box_Table_Data {
 	public static function output( $post ) {
 		global $pagenow;
 		if ( is_admin() && in_array( $pagenow, array( 'post-new.php' ) ) && 'sp_table' == get_post_type() ) {
-			self::table();
+			// Get all available columns for new table
+			$args = array(
+				'post_type'      => 'sp_column',
+				'numberposts'    => -1,
+				'posts_per_page' => -1,
+				'orderby'        => 'menu_order',
+				'order'          => 'ASC',
+			);
+			$column_posts = get_posts( $args );
+			
+			$columns = array();
+			$usecolumns = array();
+			foreach ( $column_posts as $column_post ) {
+				$columns[ $column_post->post_name ] = $column_post->post_title;
+				// By default, select all columns
+				$usecolumns[] = $column_post->post_name;
+			}
+			
+			self::table( 0, $columns, $usecolumns );
 		} else {
 			$table = new SP_League_Table( $post );
 			list( $columns, $usecolumns, $data, $placeholders, $merged ) = $table->data( true );
