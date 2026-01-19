@@ -29,9 +29,11 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 			add_action( 'admin_menu', array( $this, 'competitions_menu' ), 8 );
 			add_action( 'admin_menu', array( $this, 'leagues_menu' ), 20 );
 		add_action( 'admin_menu', array( $this, 'seasons_menu' ), 21 );
+		add_action( 'admin_menu', array( $this, 'regions_menu' ), 22 );
 		add_action( 'admin_menu', array( $this, 'add_multiple_teams_menu' ), 25 );
 		add_action( 'admin_menu', array( $this, 'bulk_create_fixtures_menu' ), 26 );
 
+			add_action( 'admin_init', array( $this, 'redirect_competitions_page' ) );
 			add_action( 'admin_head', array( $this, 'menu_highlight' ) );
 			add_action( 'admin_head', array( $this, 'menu_rename' ) );
 			add_action( 'parent_file', array( $this, 'parent_file' ) );
@@ -61,10 +63,10 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		}
 
 		/**
-		 * Add Competitions menu item
+		 * Add Leagues menu item
 		 */
 		public function competitions_menu() {
-			add_menu_page( esc_attr__( 'Competitions', 'sport-os' ), esc_attr__( 'Competitions', 'sport-os' ), 'manage_sportspress', 'competitions', array( $this, 'competitions_page' ), 'dashicons-awards', '51.6' );
+			add_menu_page( esc_attr__( 'Leagues', 'sport-os' ), esc_attr__( 'Leagues', 'sport-os' ), 'manage_sportspress', 'competitions', array( $this, 'competitions_page' ), 'dashicons-awards', '51.6' );
 		}
 
 		/**
@@ -79,6 +81,13 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		 */
 		public function seasons_menu() {
 			add_submenu_page( 'sport-os', esc_attr__( 'Seasons', 'sport-os' ), esc_attr__( 'Seasons', 'sport-os' ), 'manage_sportspress', 'edit-tags.php?taxonomy=sp_season' );
+		}
+
+		/**
+		 * Add menu item
+		 */
+		public function regions_menu() {
+			add_submenu_page( 'sport-os', esc_attr__( 'Regions', 'sport-os' ), esc_attr__( 'Regions', 'sport-os' ), 'manage_sportspress', 'edit-tags.php?taxonomy=sp_region' );
 		}
 
 		/**
@@ -256,14 +265,6 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 				$menu[ $separator_position ] = array( '', 'read', 'separator-sport-os', '', 'wp-menu-separator sport-os' );
 			endif;
 
-			// Remove auto-created "Competitions" submenu item (WordPress creates this automatically)
-			if ( isset( $submenu['competitions'] ) ) :
-				// Remove the first item which is the auto-created one pointing to the competitions page
-				$submenu['competitions'] = array_filter( $submenu['competitions'], function( $item ) {
-					return $item[2] !== 'competitions';
-				} );
-			endif;
-
 			// Remove "Leagues", "Seasons", and "Regions" links from Fixtures submenu
 			if ( isset( $submenu['edit.php?post_type=sp_event'] ) ) :
 				$submenu['edit.php?post_type=sp_event'] = array_filter( $submenu['edit.php?post_type=sp_event'], array( $this, 'remove_leagues' ) );
@@ -317,10 +318,20 @@ if ( ! class_exists( 'SP_Admin_Menus' ) ) :
 		}
 
 		/**
+		 * Redirect competitions page to leagues (runs early to avoid headers error)
+		 */
+		public function redirect_competitions_page() {
+			if ( isset( $_GET['page'] ) && $_GET['page'] === 'competitions' ) {
+				wp_safe_redirect( admin_url( 'edit-tags.php?taxonomy=sp_league' ) );
+				exit;
+			}
+		}
+
+		/**
 		 * Init the competitions page
 		 */
 		public function competitions_page() {
-			// Redirect to Leagues by default
+			// This should not be reached due to redirect_competitions_page, but kept as fallback
 			wp_safe_redirect( admin_url( 'edit-tags.php?taxonomy=sp_league' ) );
 			exit;
 		}
